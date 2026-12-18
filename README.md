@@ -1,4 +1,10 @@
 # 末班车广播 Last Train Broadcast
+
+[![make.fun](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+![rank](https://make.fun/badge/best-card-game-20261218-0000/lisi359/last-train-broadcast/rank.svg)
+![reward](https://make.fun/badge/best-card-game-20261218-0000/lisi359/last-train-broadcast/reward.svg)
+
+Entry for [Make the best card game on make.fun](https://make.fun/bounty/best-card-game-20261218-0000).
 Original dual-faced card game for make.fun best-card-game-20261218-0000.
 You are the announcer on the last metro train. Each of 14 cards is dual-faced:
 play the Broadcast face for energy, or spend energy on the Soothe face to calm
