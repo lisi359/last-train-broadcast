@@ -86,15 +86,16 @@ class Engine{
   if(side==="soothe"){
    this.energy-=c.cost;
    let per=(c.dmg||0)+this.power-(this.playerWeak>0?2:0);
-   if(this.firstSoothe&&this.has("cocoa")){per+=9;this.events.push({type:"relic",id:"cocoa"});}
+   const cocoa=this.firstSoothe&&this.has("cocoa");
+   if(cocoa)this.events.push({type:"relic",id:"cocoa"});
    this.firstSoothe=false;
-   for(let h=0;h<(c.hits||1)&&!this.over&&!this.reward;h++)this.dealDamage(Math.max(0,per),c.id);
-   if(c.echo)this.enemy.echo+=c.echo;
+   for(let h=0;h<(c.hits||1)&&!this.over&&!this.reward;h++)this.dealDamage(Math.max(0,per+(h===0&&cocoa?9:0)),c.id);
+   if(!this.reward&&!this.over){if(c.echo)this.enemy.echo+=c.echo;
    if(c.vuln)this.enemy.vuln+=c.vuln;
    if(c.weak)this.enemy.weak+=c.weak;
    if(c.block)this.block+=c.block;
+   if(c.draw)this.draw(c.draw);}
    if(c.heal)this.calm=Math.min(this.maxCalm,this.calm+c.heal);
-   if(c.draw)this.draw(c.draw);
    exhausted=!!c.exhaust;
    this.events.push({type:"soothe",card:c});
   }else{
@@ -194,6 +195,7 @@ class Engine{
  endTurn(){
   if(this.over||this.reward)return false;
   this.history=[];this.events=[];this.stats.turns++;
+  if(this.static>0)this.static--;if(this.playerWeak>0)this.playerWeak--;
   const it=this.intent,e=this.enemy;
   this.events.push({type:"intentExec",intent:it});
   if(it.kind==="lightsout"){this.static=2;e.str+=2;e.block+=12;}
@@ -216,8 +218,6 @@ class Engine{
    this.dealDamage(tick,"echo");e.block=keepBlock;
    if(this.reward||this.over)return true;}
   if(e.vuln>0)e.vuln--;if(e.weak>0)e.weak--;
-  if(this.playerWeak>0)this.playerWeak--;
-  if(this.static>0)this.static--;
   this.discard.push(...this.hand);this.hand=[];
   this.block=this.has("strap")?Math.floor(this.block/2):0;
   this.energy=3;this.chain=0;this.lastFace=null;this.turn++;

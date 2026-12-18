@@ -20,7 +20,7 @@ const CARDS = [
  {id:"count",n:"数站牌",en:"Count the Stops",suit:"light",icon:"🔢",rar:0,cost:0,dmg:3,bEnergy:2,txt:"0费安抚3 / 广播:能量+2",txtEn:"0-cost Soothe 3 / Cast: +2 Energy"},
  {id:"warmwind",n:"车厢暖风",en:"Warm Air",suit:"warmth",icon:"♨️",rar:1,cost:1,dmg:4,weak:1,block:5,bBlock:9,txt:"安抚4,虚弱1,格挡5 / 广播:格挡9",txtEn:"Soothe 4, Weak 1, Block 5 / Cast: Block 9"},
  {id:"goodnight",n:"一句晚安",en:"Good Night",suit:"rest",icon:"🌛",rar:1,cost:2,dmg:13,bEnergy:1,bDraw:1,txt:"安抚13 / 广播:能量+1,抽1",txtEn:"Soothe 13 / Cast: +1 Energy, Draw 1"},
- {id:"nap",n:"靠窗小憩",en:"Window Nap",suit:"rest",icon:"😴",rar:1,cost:1,dmg:3,heal:4,bHeal:6,exhaust:1,txt:"安抚3,镇定+4,消耗 / 广播:镇定+6,消耗",txtEn:"Soothe 3, Heal 4, Exhaust / Cast: Heal 6, Exhaust"},
+ {id:"nap",n:"靠窗小憩",en:"Window Nap",suit:"rest",icon:"😴",rar:1,cost:1,dmg:3,heal:4,bHeal:6,exhaust:1,exhaustB:1,txt:"安抚3,镇定+4,消耗 / 广播:镇定+6,消耗",txtEn:"Soothe 3, Heal 4, Exhaust / Cast: Heal 6, Exhaust"},
  {id:"terminus",n:"终点站的灯",en:"Terminus Light",suit:"light",icon:"🏮",rar:1,cost:2,dmg:9,vuln:2,bVuln:2,txt:"安抚9,脆弱2 / 广播:脆弱2",txtEn:"Soothe 9, Vulnerable 2 / Cast: Vulnerable 2"},
  {id:"luggage",n:"把心事放下",en:"Set It Down",suit:"breath",icon:"🧳",rar:1,cost:1,dmg:7,block:6,bBlock:5,bEnergy:1,txt:"安抚7,格挡6 / 广播:格挡5,能量+1",txtEn:"Soothe 7, Block 6 / Cast: Block 5, +1 Energy"},
  {id:"crane",n:"纸鹤",en:"Paper Crane",suit:"light",icon:"🕊️",rar:1,cost:1,dmg:5,echo:3,draw:1,bEcho:3,txt:"安抚5,回声3,抽1 / 广播:回声3",txtEn:"Soothe 5, Echo 3, Draw 1 / Cast: Echo 3"},
@@ -74,8 +74,8 @@ const STOPS = [
 // Route: indices into STOPS; stop 3 is a branch (2 = safe, 3 = elite).
 const ROUTE = [0,1,"branch",4,5,6];
 const DIFFS = {
- cozy:{zh:"治愈",en:"Cozy",calm:80,hpMul:0.85,atkMul:0.8,scoreMul:1},
- normal:{zh:"标准",en:"Normal",calm:70,hpMul:1,atkMul:1,scoreMul:1.5},
- rush:{zh:"末班冲刺",en:"Last-Minute",calm:62,hpMul:1.12,atkMul:1.15,scoreMul:2},
+ cozy:{zh:"治愈",en:"Cozy",calm:78,hpMul:0.92,atkMul:0.88,scoreMul:1},
+ normal:{zh:"标准",en:"Normal",calm:74,hpMul:1,atkMul:1,scoreMul:1.5},
+ rush:{zh:"末班冲刺",en:"Last-Minute",calm:66,hpMul:1.08,atkMul:1.1,scoreMul:2},
 };
 if (typeof module!=="undefined") module.exports={SUITS,CARDS,CARD_BY_ID,STARTER,RELICS,RELIC_BY_ID,STOPS,ROUTE,DIFFS};

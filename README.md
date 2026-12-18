@@ -25,10 +25,11 @@ feeds **Static** (+1 enemy Strength), so every play is a real choice.
 - **Juice**: hand-drawn SVG monsters that change mood, floating damage,
   screen shake, particles, card fan with rarity frames, route map,
   synthesised WebAudio (chimes, pads, static, station bell).
+- Guided first run: the Resonance-building face glows, coach line on board.
 - 3 difficulties, English/中文 toggle, undo, deck viewer, keyboard play
   (1–9 / Shift+1–9 / Space / U / M), star-rated ending, best score.
 - Balance: greedy bot over 1,200 seeds per difficulty —
-  Cozy 100% / Normal 74% / Last-Minute 13% bot win rate (~20 turns/run).
+  Cozy 98% / Normal 69% / Last-Minute 21% bot win rate (~20 turns/run; humans who read intents do better).
 
 Open `game/index.html` in desktop Chrome; fully offline, no dependencies.
 Source split by job: `game/js/cards.js` (data), `engine.js` (pure logic +

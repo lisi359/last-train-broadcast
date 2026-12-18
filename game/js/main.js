@@ -5,7 +5,7 @@ const best=()=>+(localStorage.getItem("ltb-best")||0);
 function newGame(seed){
  game=new Engine(seed,diff);
  $("titleOv").classList.remove("show");$("endOv").classList.remove("show");
- setLog("");render(game);
+ render(game);setLog(T[lang].coach);
 }
 function after(action){
  if(!action)return;
@@ -14,7 +14,7 @@ function after(action){
  render(game);
 }
 document.addEventListener("click",e=>{
- const el=e.target.closest("[data-play],[data-diff],[data-reward-card],[data-reward-relic],[data-branch],[data-upgrade-idx],[data-reward-skip],[data-reward-upgrade]");
+ const el=e.target.closest("[data-play],[data-diff],[data-reward-card],[data-reward-relic],[data-branch],[data-upgrade-idx],[data-reward-skip],[data-reward-upgrade],[data-reward-back]");
  if(el){
   if(el.dataset.play){const[i,side]=el.dataset.play.split(":");after(game.play(+i,side));}
   else if(el.dataset.diff){diff=el.dataset.diff;renderTitle(diff,best());}
@@ -24,6 +24,7 @@ document.addEventListener("click",e=>{
   else if(el.dataset.upgradeIdx!==undefined&&el.dataset.upgradeIdx!=="")after(game.upgradeCard(+el.dataset.upgradeIdx));
   else if(el.dataset.rewardSkip)after(game.pickRewardCard(null));
   else if(el.dataset.rewardUpgrade){game.reward.stage="upgrade";render(game);}
+  else if(el.dataset.rewardBack){game.reward.stage="card";render(game);}
   return;
  }
  switch(e.target.id){
@@ -43,7 +44,7 @@ document.addEventListener("click",e=>{
  }
 });
 document.addEventListener("keydown",e=>{
- if(!game||$("titleOv").classList.contains("show"))return;
+ if(!game||document.querySelector(".overlay.show"))return;
  if(e.code==="Space"){e.preventDefault();after(game.endTurn());}
  else if(e.key>="1"&&e.key<="9")after(game.play(+e.key-1,e.shiftKey?"cast":"soothe"));
  else if(e.key==="u"||e.key==="U")after(game.undo());

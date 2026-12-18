@@ -132,3 +132,7 @@ h1 small{font-size:15px;color:#ffd479;letter-spacing:4px}
 .stars-row{font-size:40px;letter-spacing:8px}
 .end-stats{color:#c2cbf2;line-height:1.8;font-weight:700;margin:12px 0}
 @media(max-width:820px){.enemy-zone{grid-template-columns:130px 1fr}.monster{width:130px;height:130px}.player-zone{grid-template-columns:70px 1fr 70px}.resonance{grid-column:1/-1}.energy-orb{width:66px;height:66px;font-size:21px}.card{width:158px}h1{font-size:22px}.st{font-size:11px}}
+
+.face-btns button.suggest{box-shadow:0 0 0 2.5px #fff,0 0 16px #ffd479;animation:suggestPulse 1s ease-in-out infinite}
+@keyframes suggestPulse{50%{filter:brightness(1.25)}}
+.up-line{color:#0f766e}

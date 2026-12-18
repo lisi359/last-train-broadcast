@@ -23,7 +23,8 @@ const T={
   branch:"🗺️ The line forks",branchDesc:"Safe route, or the Elite for a guaranteed relic?",
   safe:"🌙 Safe: Insomnia",safeDesc:"A gentler fight. Keep your Calm for the tunnel ahead.",
   elite:"🔥 ELITE: Rush-Hour Wrath",eliteDesc:"Much tougher — but drops a relic.",
-  skipHeal:"Skip · Heal 5",upgrade:"⬆ Upgrade a card instead",
+  skipHeal:"Skip · Heal 5",upgrade:"⬆ Upgrade a card instead",back:"↩ Back",
+  coach:"👉 Alternate ♥ Soothe and 📻 Cast — the glowing face builds Resonance. End Turn when out of Energy.",
   win:"🌅 Everyone's Home",lose:"🌑 The Train Goes Dark",
   winDesc:"The last monster steps off smiling. The carriage is quiet, and so are you.",
   loseDesc:"Your voice fades into static. The train rolls on without you… this time.",
@@ -61,7 +62,8 @@ const T={
   branch:"🗺️ 线路分叉",branchDesc:"走安全路线,还是打精英拿遗物?",
   safe:"🌙 安全:失眠怪",safeDesc:"更温和的一战,留镇定给后面的隧道。",
   elite:"🔥 精英:早高峰之怒",eliteDesc:"难得多——但必掉遗物。",
-  skipHeal:"跳过 · 镇定+5",upgrade:"⬆ 改为升级一张牌",
+  skipHeal:"跳过 · 镇定+5",upgrade:"⬆ 改为升级一张牌",back:"↩ 返回",
+  coach:"👉 交替点 ♥安抚 和 📻广播——发光的那个面攒共鸣。能量用完就结束回合。",
   win:"🌅 大家都到家了",lose:"🌑 车厢暗了下来",
   winDesc:"最后一只怪笑着下车。车厢安静下来,你也是。",
   loseDesc:"你的声音消散在杂音里。列车继续向前……这一次没有你。",
@@ -109,11 +111,12 @@ function cardHTML(inst,opts){
  opts=opts||{};const c=CARD_BY_ID[inst.id],suit=SUITS[c.suit];
  const name=lang==="zh"?c.n:c.en,txt=lang==="zh"?c.txt:c.txtEn;
  const rar=["","◆ ","★ "][c.rar];
+ const upLine=inst.up?`<br><b class="up-line">⬆ ${[c.dmg?"♥+3":"",c.block||c.bBlock?"🛡️+3":"",c.echo||c.bEcho?"🔊+2":"",c.heal||c.bHeal?"💚+2":""].filter(Boolean).join(" ")}</b>`:"";
  return `<div class="card rar${c.rar}" style="--suit:${suit.color};--tilt:${opts.tilt||0}deg;--lift:${opts.lift||0}px" ${opts.attrs||""}>
   <div class="cost">${c.cost}</div>${inst.up?'<div class="up-badge">⬆+</div>':""}
   <div class="art">${c.icon}</div><h3>${name}</h3>
   <div class="suitline">${rar}${suit.icon} ${lang==="zh"?suit.zh:suit.en}</div>
-  <p>${txt}</p>${opts.buttons||""}</div>`;
+  <p>${txt}${upLine}</p>${opts.buttons||""}</div>`;
 }
 let logLines=[];
 function setLog(s){logLines=[s];$("log").textContent=s;}
@@ -208,9 +211,10 @@ function render(g){
  const n=g.hand.length;
  $("hand").innerHTML=g.hand.map((inst,i)=>{
   const tilt=n>1?(i-(n-1)/2)*2.4:0,lift=n>1?Math.abs(i-(n-1)/2)*5:0;
+  const sug=side=>g.chain>=1&&g.lastFace&&g.lastFace!==side?' class="suggest"':"";
   const buttons=`<div class="face-btns">
-   <button class="btn-soothe" data-play="${i}:soothe" ${g.canPlay(i,"soothe")?"":"disabled"}>${t.soothe}</button>
-   <button class="btn-cast" data-play="${i}:cast" ${g.canPlay(i,"cast")?"":"disabled"}>${t.cast}</button></div>`;
+   <button class="btn-soothe${sug("soothe")?' suggest':''}" data-play="${i}:soothe" ${g.canPlay(i,"soothe")?"":"disabled"}>${t.soothe}</button>
+   <button class="btn-cast${sug("cast")?' suggest':''}" data-play="${i}:cast" ${g.canPlay(i,"cast")?"":"disabled"}>${t.cast}</button></div>`;
   return cardHTML(inst,{tilt,lift,buttons});
  }).join("");
  $("endBtn").textContent=t.endTurn;$("endBtn").disabled=g.over||!!g.reward;
@@ -235,7 +239,7 @@ function renderReward(g){
   $("rewardTitle").textContent=t.upgrade;$("rewardDesc").textContent="";
   $("rewardRow").innerHTML=g.masterDeck.map((inst,i)=>inst.up?"":
    cardHTML(inst,{attrs:`data-upgrade-idx="${i}"`})).join("");
-  $("rewardActions").innerHTML="";
+  $("rewardActions").innerHTML=`<button class="ghost" data-reward-back="1">${t.back}</button>`;
  }else if(r.stage==="relic"){
   $("rewardTitle").textContent=t.rewardRelic;$("rewardDesc").textContent=t.rewardRelicDesc;
   $("rewardRow").innerHTML=r.relics.map(id=>{const rl=RELIC_BY_ID[id];
