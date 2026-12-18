@@ -220,12 +220,12 @@ function render(g){
   <small>${t.resHint}</small>`;
  // quest + passengers
  const q=g.quest;
- $("questBar").innerHTML=q?`<span class="quest ${q.done?"done":""}">${q.icon} ${lang==="zh"?"本站任务":"Quest"}: ${lang==="zh"?q.zh:q.en} <b>${Math.min(q.prog,q.goal)}/${q.goal}</b>${q.done?" ✓":""}</span>`:"";
+ $("questBar").innerHTML=q?`<span class="quest ${q.done?"done":""}">${q.icon} ${lang==="zh"?"本站任务":"Quest"}: ${lang==="zh"?q.zh:q.en} <b>${q.id==="swift"?(lang==="zh"?"第"+g.turn+"回合":"turn "+g.turn):Math.min(q.prog,q.goal)+"/"+q.goal}</b>${q.done?" ✓":""}</span>`:"";
  $("passengers").innerHTML=g.passengers.length?
   `<span class="pax-label">${lang==="zh"?"车厢乘客":"Passengers"}</span>`+
   g.passengers.map(i=>{const ps=PASSENGERS[i],su=SUITS[ps.suit];
-   return `<span class="pax" style="--suit:${su.color}" title="${lang==="zh"?ps.zh+" "+ps.line:ps.en+" "+ps.lineEn}">${ps.icon}<small>${su.icon}</small></span>`;}).join("")+
-  `<span class="bond">${lang==="zh"?"羁绊":"Bond"} ${"♥".repeat(Math.min(5,Math.ceil(g.bond/2)))}${"♡".repeat(Math.max(0,5-Math.ceil(g.bond/2)))}</span>`
+   return `<span class="pax-chip" style="--suit:${su.color}" title="${lang==="zh"?ps.line:ps.lineEn}"><span class="pax">${ps.icon}<small>${su.icon}</small></span><b>${(lang==="zh"?ps.zh:ps.en).split(" · ")[0]}</b></span>`;}).join("")+
+  `<span class="bond">${lang==="zh"?"羁绊":"Bond"} ${"♥".repeat(g.bond)}${"♡".repeat(Math.max(0,(g.has("thermos")?5:6)-g.bond))} ${g.bond}/${g.has("thermos")?5:6}</span>`
   :`<span class="pax-label dim">${lang==="zh"?"车厢还空着——安抚第一只怪,就会有人上车":"The carriage is empty — soothe a monster and someone boards"}</span>`;
  // hand
  const n=g.hand.length;
@@ -236,7 +236,7 @@ function render(g){
    <button class="btn-soothe${sug("soothe")?' suggest':''}" data-play="${i}:soothe" ${g.canPlay(i,"soothe")?"":"disabled"}>${t.soothe}</button>
    <button class="btn-cast${sug("cast")?' suggest':''}" data-play="${i}:cast" ${g.canPlay(i,"cast")?"":"disabled"}>${t.cast}</button></div>`;
   const html=cardHTML(inst,{tilt,lift,buttons});
-  return g.suitBond(CARD_BY_ID[inst.id].suit)?html.replace('class="card','class="card bonded'):html;
+  return g.suitBond(CARD_BY_ID[inst.id].suit)?html.replace('class="card','class="card bonded').replace('<div class="art">',`<div class="bond-badge">♥ ${lang==="zh"?"羁绊+":"Bond+"}</div><div class="art">`):html;
  }).join("");
  $("endBtn").textContent=t.endTurn;$("endBtn").disabled=g.over||!!g.reward;
  $("undoBtn").textContent=t.undo;$("undoBtn").disabled=!g.history.length||g.over||!!g.reward;
@@ -293,7 +293,7 @@ function renderEnd(g){
  $("endDesc").textContent=g.won?t.winDesc:t.loseDesc;
  $("endStats").innerHTML=
   `⭐ ${g.score} · 💚 ${Math.max(0,g.calm)}/${g.maxCalm} · 🃏 ${g.masterDeck.length} · 🏺 ${g.relics.length}<br>`+
-  `✨ ×${g.stats.resonances} · 🎯 ${g.stats.quests} · 🧑‍🤝‍🧑 ${g.passengers.length} · ⚔️ ${g.stats.damage} · ⏱️ ${g.stats.turns}`;
+  `✨ ×${g.stats.resonances} · 🎯 ${g.stats.quests} · 🧑‍🤝‍🧑 ${g.passengers.length} · 📣 ×${g.stats.cheers} · ⚔️ ${g.stats.damage} · ⏱️ ${g.stats.turns}`;
  $("againBtn").textContent=t.again;
 }
 function renderTitle(diff,best){
