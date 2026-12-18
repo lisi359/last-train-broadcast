@@ -10,14 +10,15 @@ const T={
   resonance:"Resonance",resHint:"Alternate faces ×3 = burst 8. Same face twice feeds Static (+1 enemy Strength).",
   piles:(d,x,e)=>`Draw ${d} · Discard ${x} · Exhaust ${e}`,
   keys:"Keys: 1–9 Soothe · Shift+1–9 Cast · Space End Turn · U Undo · M Mute",
-  titleDesc:"You are the announcer on the last metro train. Six stops, six emotion monsters, one deck of dual-faced cards. Soothe them home before your Calm runs out — draft cards, grab relics, brave the elite, and face Loneliness at the terminus.",
-  features:["🃏 24 dual-faced cards","🗺️ 6 stops + elite branch","🏺 6 relics","🧠 Adaptive enemy AI","👑 Boss with a phase change"],
+  titleDesc:"You are the announcer on the last metro train. Six stops, six emotion monsters, one deck of dual-faced cards. Soothe each monster and its human self rides with you — draft cards, clear quests, brave the elite, and bring everyone home.",
+  features:["🃏 32 dual-faced cards","🧑‍🤝‍🧑 Passengers ride with you","🎯 A quest every stop","☂️ Story events","🏺 10 relics","👑 3-phase Boss"],
   how:["Every card has two faces: ♥ Soothe spends Energy to damage and status the monster; 📻 Cast is (usually) free — Energy, Block, Draw.",
    "Alternate faces to build Resonance: every 3rd link bursts for 8. Play the same face twice in a row and Static feeds the monster +1 Strength.",
    "Read the Intent bubble: the monster adapts — it pierces big Block, cleanses heavy Echo, interrupts your Resonance, and finishes low Calm.",
    "Echo ticks after the enemy acts and ignores its Block. Vulnerable = +50% Soothe. Weak = enemy hits softer.",
    "After each stop: draft 1 of 3 cards (or upgrade / heal), collect relics, and choose the safe route or the Elite for better loot.",
-   "Survive all 6 stops. At half HP, Loneliness kills the lights: Static blocks your Cast Energy."],
+   "Soothe a monster and its human self boards as a Passenger: their suit cards hit harder and build Bond — fill it and the carriage cheers. Every stop also has a Quest, and between stops, small story events offer real trade-offs.",
+   "Survive all 6 stops. Loneliness kills the lights at half HP — and below a quarter, it makes its final stand."],
   rewardCard:"🎁 Choose a card",rewardCardDesc:"Add it to your deck for the rest of the run.",
   rewardRelic:"🏺 Choose a relic",rewardRelicDesc:"Relics last the whole run.",
   branch:"🗺️ The line forks",branchDesc:"Safe route, or the Elite for a guaranteed relic?",
@@ -38,10 +39,12 @@ const T={
    interrupt:x=>[`🔇 Interrupt · ${x}`,"Hits, discards a card, breaks Resonance."],
    static:x=>[`📡 Static ${x}`,"Hits; your Casts give no Energy for 2 turns."],
    debuff:x=>[`🌧️ Gloom ${x}`,"Hits; your Soothes weaken for 2 turns."],
-   lightsout:()=>[`🌑 LIGHTS OUT`,"Static 2 turns, +2 Strength, +12 Block."]},
+   lightsout:()=>[`🌑 LIGHTS OUT`,"Static 2 turns, +2 Strength, +12 Block."],
+   finale:x=>[`🌌 FINAL STAND ${x}`,"Static, +3 Strength, +16 Block — and it hits."]},
   log:{resonance:"✨ Resonance burst!",staticBuild:"📡 Static! The monster grows stronger…",
    phase:"🌑 Loneliness kills the lights!",station:"🚉 Stop cleared!",echoTick:v=>`🔊 Echo rings for ${v}!`,
-   hurt:v=>`💢 You take ${v}.`,blocked:"🛡️ Fully blocked!",castBlocked:"📡 Static ate your Energy!"}},
+   hurt:v=>`💢 You take ${v}.`,blocked:"🛡️ Fully blocked!",castBlocked:"📡 Static ate your Energy!",
+   quest:"🎯 Quest complete!",cheer:"🧑‍🤝‍🧑 The carriage cheers for you!",passenger:"🚪 A passenger boards!",phase3:"🌌 Loneliness makes its final stand!"}},
  zh:{title:"末班车广播",start:"▶ 登上末班车",how:"玩法说明",close:"知道了",
   endTurn:"结束回合 ⏭",undo:"↩ 撤销",restart:"↻ 重开",deck:"你的牌组",conductor:"你 · 广播员",
   energy:"能量",calm:"镇定",block:"格挡",power:"柔音",weak:"虚弱",static:"杂音",
@@ -49,14 +52,15 @@ const T={
   resonance:"共鸣",resHint:"交替出面×3=爆发8。连出同面两次喂杂音(敌人力量+1)。",
   piles:(d,x,e)=>`抽牌堆 ${d} · 弃牌 ${x} · 消耗 ${e}`,
   keys:"按键:1–9安抚 · Shift+1–9广播 · 空格结束回合 · U撤销 · M静音",
-  titleDesc:"你是末班地铁的广播员。6站、6只情绪怪、一副双面牌。在镇定耗尽前把它们安抚回家——选牌构筑、收集遗物、挑战精英,终点站直面孤独怪。",
-  features:["🃏 24张双面牌","🗺️ 6站+精英分支","🏺 6件遗物","🧠 自适应敌人AI","👑 首领阶段变化"],
+  titleDesc:"你是末班地铁的广播员。6站、6只情绪怪、一副双面牌。安抚一只怪,它的人类模样就上车陪你——选牌构筑、完成每站任务、挑战精英,把所有人送回家。",
+  features:["🃏 32张双面牌","🧑‍🤝‍🧑 乘客陪你坐完全程","🎯 每站一个小任务","☂️ 站间故事事件","🏺 10件遗物","👑 首领三阶段"],
   how:["每张牌两面:♥安抚花能量打怪上状态;📻广播通常免费,得能量/格挡/抽牌。",
    "交替出面攒共鸣:第3连爆发8。连出同面两次,杂音让怪力量+1。",
    "看意图气泡:怪会适应——你格挡高它穿透,回声高它清除,共鸣将满它打断,你残血它重击。",
    "回声在怪行动后结算且无视其格挡。脆弱=安抚+50%。虚弱=怪打人更轻。",
    "每站后:三选一拿牌(或升级/回血)、拿遗物,选安全路线或精英拿更好奖励。",
-   "活过6站。孤独怪半血关灯:杂音封你的广播能量。"],
+   "安抚一只怪,它的人类模样就会上车成为乘客:同花色牌更强并攒羁绊,满了全车应援。每站还有小任务,站间有故事事件二选一。",
+   "活过6站。孤独怪半血关灯,四分之一血时做最后抵抗。"],
   rewardCard:"🎁 选一张牌",rewardCardDesc:"加入牌组,陪你跑完全程。",
   rewardRelic:"🏺 选一件遗物",rewardRelicDesc:"遗物全程生效。",
   branch:"🗺️ 线路分叉",branchDesc:"走安全路线,还是打精英拿遗物?",
@@ -77,10 +81,12 @@ const T={
    interrupt:x=>[`🔇 打断 · ${x}`,"攻击、弃你一张牌、断共鸣。"],
    static:x=>[`📡 杂音 ${x}`,"攻击;2回合内广播不得能量。"],
    debuff:x=>[`🌧️ 阴云 ${x}`,"攻击;2回合内安抚变弱。"],
-   lightsout:()=>[`🌑 关灯`,"杂音2回合,力量+2,格挡+12。"]},
+   lightsout:()=>[`🌑 关灯`,"杂音2回合,力量+2,格挡+12。"],
+   finale:x=>[`🌌 最后抵抗 ${x}`,"杂音、力量+3、格挡+16,还会攻击。"]},
   log:{resonance:"✨ 共鸣爆发!",staticBuild:"📡 杂音!怪变强了……",
    phase:"🌑 孤独怪关掉了所有灯!",station:"🚉 到站!",echoTick:v=>`🔊 回声响了 ${v} 点!`,
-   hurt:v=>`💢 你受到 ${v} 点。`,blocked:"🛡️ 完全挡下!",castBlocked:"📡 杂音吃掉了能量!"}},
+   hurt:v=>`💢 你受到 ${v} 点。`,blocked:"🛡️ 完全挡下!",castBlocked:"📡 杂音吃掉了能量!",
+   quest:"🎯 任务完成!",cheer:"🧑‍🤝‍🧑 全车为你应援!",passenger:"🚪 新乘客上车!",phase3:"🌌 孤独怪做最后抵抗!"}},
 };
 function monsterSVG(stop,mood){ // mood 0 angry .. 2 calm; shape varies per stop
  const c=stop.color,sh=stop.shape;
@@ -151,6 +157,11 @@ function playEvents(g){
   else if(ev.type==="cast"){Sound.cast();if(ev.blockedByStatic)setLog(t.log.castBlocked);}
   else if(ev.type==="soothe")Sound.soothe();
   else if(ev.type==="phase"){setLog(t.log.phase);Sound.phase();}
+  else if(ev.type==="phase3"){setLog(t.log.phase3);Sound.phase();sparks(24,30,26);}
+  else if(ev.type==="quest"){floater("🎯 QUEST!","good",36,16);setLog(t.log.quest);Sound.resonance();}
+  else if(ev.type==="cheer"){floater("🧑‍🤝‍🧑 CHEER!","good",40,58);setLog(t.log.cheer);Sound.bell();}
+  else if(ev.type==="passenger"){const ps=PASSENGERS[ev.idx];
+   floater(ps.icon+" "+(lang==="zh"?ps.zh:ps.en),"good",30,44);setLog(t.log.passenger);Sound.bell();}
   else if(ev.type==="station"){setLog(t.log.station);sparks(50,30,30);Sound.bell();}
   else if(ev.type==="win")Sound.win();
   else if(ev.type==="lose")Sound.lose();
@@ -207,6 +218,15 @@ function render(g){
  $("resonance").innerHTML=`${t.resonance} ${"●".repeat(g.chain)}${"○".repeat(Math.max(0,3-g.chain))}
   <div class="chain">${[0,1,2].map(i=>`<i class="${i<g.chain?"on":""}"></i>`).join("")}</div>
   <small>${t.resHint}</small>`;
+ // quest + passengers
+ const q=g.quest;
+ $("questBar").innerHTML=q?`<span class="quest ${q.done?"done":""}">${q.icon} ${lang==="zh"?"本站任务":"Quest"}: ${lang==="zh"?q.zh:q.en} <b>${Math.min(q.prog,q.goal)}/${q.goal}</b>${q.done?" ✓":""}</span>`:"";
+ $("passengers").innerHTML=g.passengers.length?
+  `<span class="pax-label">${lang==="zh"?"车厢乘客":"Passengers"}</span>`+
+  g.passengers.map(i=>{const ps=PASSENGERS[i],su=SUITS[ps.suit];
+   return `<span class="pax" style="--suit:${su.color}" title="${lang==="zh"?ps.zh+" "+ps.line:ps.en+" "+ps.lineEn}">${ps.icon}<small>${su.icon}</small></span>`;}).join("")+
+  `<span class="bond">${lang==="zh"?"羁绊":"Bond"} ${"♥".repeat(Math.min(5,Math.ceil(g.bond/2)))}${"♡".repeat(Math.max(0,5-Math.ceil(g.bond/2)))}</span>`
+  :`<span class="pax-label dim">${lang==="zh"?"车厢还空着——安抚第一只怪,就会有人上车":"The carriage is empty — soothe a monster and someone boards"}</span>`;
  // hand
  const n=g.hand.length;
  $("hand").innerHTML=g.hand.map((inst,i)=>{
@@ -215,7 +235,8 @@ function render(g){
   const buttons=`<div class="face-btns">
    <button class="btn-soothe${sug("soothe")?' suggest':''}" data-play="${i}:soothe" ${g.canPlay(i,"soothe")?"":"disabled"}>${t.soothe}</button>
    <button class="btn-cast${sug("cast")?' suggest':''}" data-play="${i}:cast" ${g.canPlay(i,"cast")?"":"disabled"}>${t.cast}</button></div>`;
-  return cardHTML(inst,{tilt,lift,buttons});
+  const html=cardHTML(inst,{tilt,lift,buttons});
+  return g.suitBond(CARD_BY_ID[inst.id].suit)?html.replace('class="card','class="card bonded'):html;
  }).join("");
  $("endBtn").textContent=t.endTurn;$("endBtn").disabled=g.over||!!g.reward;
  $("undoBtn").textContent=t.undo;$("undoBtn").disabled=!g.history.length||g.over||!!g.reward;
@@ -229,7 +250,15 @@ function renderReward(g){
  if(!g.reward){ov.classList.remove("show");return;}
  ov.classList.add("show");
  const r=g.reward;
- if(r.stage==="card"){
+ if(r.stage==="event"){
+  const ev=EVENTS[r.event];
+  $("rewardTitle").textContent=ev.icon+" "+(lang==="zh"?ev.zh:ev.en);
+  $("rewardDesc").textContent=lang==="zh"?ev.desc:ev.descEn;
+  $("rewardRow").innerHTML=ev.choices.map((ch,i)=>
+   `<div class="choice-card event-card" data-event="${i}"><div class="big-icon">${["🌙","⭐"][i]}</div>
+    <h3>${lang==="zh"?ch.zh:ch.en}</h3><p><b>${lang==="zh"?ch.fxZh:ch.fxEn}</b></p></div>`).join("");
+  $("rewardActions").innerHTML="";
+ }else if(r.stage==="card"){
   $("rewardTitle").textContent=t.rewardCard;$("rewardDesc").textContent=t.rewardCardDesc;
   $("rewardRow").innerHTML=r.cards.map(id=>cardHTML({id,up:0},{attrs:`data-reward-card="${id}"`})).join("");
   $("rewardActions").innerHTML=
@@ -264,7 +293,7 @@ function renderEnd(g){
  $("endDesc").textContent=g.won?t.winDesc:t.loseDesc;
  $("endStats").innerHTML=
   `⭐ ${g.score} · 💚 ${Math.max(0,g.calm)}/${g.maxCalm} · 🃏 ${g.masterDeck.length} · 🏺 ${g.relics.length}<br>`+
-  `✨ ×${g.stats.resonances} · ⚔️ ${g.stats.damage} · ⏱️ ${g.stats.turns}`;
+  `✨ ×${g.stats.resonances} · 🎯 ${g.stats.quests} · 🧑‍🤝‍🧑 ${g.passengers.length} · ⚔️ ${g.stats.damage} · ⏱️ ${g.stats.turns}`;
  $("againBtn").textContent=t.again;
 }
 function renderTitle(diff,best){

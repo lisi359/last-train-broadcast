@@ -9,13 +9,28 @@ class Engine{
   this.calm=d.calm;this.maxCalm=d.calm;this.score=0;
   this.routeIdx=0;this.stopIdx=ROUTE[0];this.branch=null;
   this.masterDeck=STARTER.map(id=>({id,up:0}));
-  this.relics=[];this.over=false;this.won=false;this.loseReason="";
+  this.relics=[];this.passengers=[];this.bond=0;this.pendingEnergy=0;this.pendingPower=0;this.over=false;this.won=false;this.loseReason="";
   this.reward=null;this.events=[];this.history=[];
-  this.stats={played:0,resonances:0,damage:0,turns:0};
+  this.stats={played:0,resonances:0,damage:0,turns:0,quests:0,cheers:0,events:0};
   this.startFight();
  }
  shuffle(a){for(let i=a.length-1;i>0;i--){const j=(this.rng()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
  has(id){return this.relics.includes(id);}
+ suitBond(suit){return this.passengers.some(i=>PASSENGERS[i].suit===suit);}
+ questAdd(id,n){
+  const q=this.quest;if(!q||q.done||q.id!==id)return;
+  q.prog+=n;
+  if(q.prog>=q.goal)this.questDone();
+ }
+ questDone(){
+  const q=this.quest;if(!q||q.done)return;q.done=true;q.prog=q.goal;
+  this.stats.quests++;this.score+=150;
+  if(q.reward==="heal6")this.calm=Math.min(this.maxCalm,this.calm+6);
+  else if(q.reward==="heal8")this.calm=Math.min(this.maxCalm,this.calm+8);
+  else if(q.reward==="score")this.score+=300;
+  else if(q.reward==="energy")this.pendingEnergy+=1;
+  this.events.push({type:"quest",id:q.id,reward:q.reward});
+ }
  stop(){return STOPS[this.stopIdx];}
  startFight(){
   const s=this.stop(),d=DIFFS[this.diff];
@@ -25,9 +40,14 @@ class Engine{
   this.discard=[];this.exhaustPile=[];this.hand=[];
   this.energy=3;this.block=this.has("strap")?8:0;this.power=0;
   this.playerWeak=0;this.static=0;this.chain=0;this.lastFace=null;this.staticMeter=0;
-  this.firstSoothe=true;this.turn=1;this.history=[];
+  this.firstSoothe=true;this.firstCast=true;this.turn=1;this.history=[];
   if(this.has("badge"))this.energy+=1;
-  this.draw(5);this.chooseIntent();
+  if(this.pendingEnergy>0){this.energy+=1;this.pendingEnergy--;}
+  this.power+=this.pendingPower;this.pendingPower=0;
+  // One quest per stop; bond quest only once someone rides with you.
+  const qpool=QUESTS.filter(q=>q.id!=="bond"||this.passengers.length);
+  this.quest={...qpool[(this.rng()*qpool.length)|0],prog:0,done:false};
+  this.draw(this.has("map")?6:5);this.chooseIntent();
   this.events.push({type:"fight",stop:this.stopIdx});
  }
  draw(n){for(let k=0;k<n;k++){if(!this.deck.length){this.deck=this.shuffle(this.discard);this.discard=[];}
@@ -38,7 +58,8 @@ class Engine{
   const atk=Math.round(s.atk*DIFFS[this.diff].atkMul)+e.str;
   const hpFrac=e.hp/e.maxHp;
   let it;
-  if(s.boss&&hpFrac<=0.5&&e.phase===1){e.phase=2;it={kind:"lightsout",x:0};this.events.push({type:"phase"});}
+  if(s.boss&&hpFrac<=0.25&&e.phase===2){e.phase=3;it={kind:"finale",x:atk+4};this.events.push({type:"phase3"});}
+  else if(s.boss&&hpFrac<=0.5&&e.phase===1){e.phase=2;it={kind:"lightsout",x:0};this.events.push({type:"phase"});}
   else if(this.block>=12&&r()<0.75)it={kind:"pierce",x:atk+2};
   else if(e.echo>=6&&r()<0.7)it={kind:"cleanse",x:Math.max(3,atk-4)};
   else if(this.chain>=2&&r()<0.65)it={kind:"interrupt",x:Math.max(3,atk-5)};
@@ -48,7 +69,7 @@ class Engine{
   else if(r()<0.22)it={kind:"multi",x:Math.max(3,Math.round(atk*0.55)),hits:2};
   else if(r()<0.18)it={kind:"debuff",x:Math.max(2,atk-6)};
   else it={kind:"attack",x:atk+((r()*3)|0)-1};
-  if(e.phase===2&&it.x)it.x+=2;
+  if(e.phase>=2&&it.x)it.x+=2;
   this.intent=it;return it;
  }
  cardVal(inst){const c=CARD_BY_ID[inst.id],u=inst.up?1:0;
@@ -76,16 +97,22 @@ class Engine{
   this.events=[];
   const inst=this.hand[i],c=this.cardVal(inst);
   // Resonance vs Static tension.
-  if(this.lastFace&&this.lastFace!==side){this.chain++;this.staticMeter=0;}
+  if(this.lastFace&&this.lastFace!==side){this.chain++;this.staticMeter=0;this.questAdd("alternate",1);}
   else if(this.lastFace===side){this.chain=0;this.staticMeter++;
    if(this.staticMeter>=2){this.staticMeter=0;this.enemy.str+=1;
     this.events.push({type:"staticBuild"});}}
   else this.chain=1;
   this.lastFace=side;this.stats.played++;
+  const bonded=this.suitBond(c.suit);
+  if(bonded){this.questAdd("bond",1);this.bond++;
+   const need=this.has("thermos")?8:10;
+   if(this.bond>=need){this.bond=0;this.stats.cheers++;
+    this.calm=Math.min(this.maxCalm,this.calm+2+(this.has("thermos")?3:0));
+    this.draw(1);this.score+=60;this.events.push({type:"cheer"});}}
   let exhausted=false;
   if(side==="soothe"){
    this.energy-=c.cost;
-   let per=(c.dmg||0)+this.power-(this.playerWeak>0?2:0);
+   let per=(c.dmg||0)+this.power+(bonded?1:0)-(this.playerWeak>0?2:0);
    const cocoa=this.firstSoothe&&this.has("cocoa");
    if(cocoa)this.events.push({type:"relic",id:"cocoa"});
    this.firstSoothe=false;
@@ -93,7 +120,7 @@ class Engine{
    if(!this.reward&&!this.over){if(c.echo)this.enemy.echo+=c.echo;
    if(c.vuln)this.enemy.vuln+=c.vuln;
    if(c.weak)this.enemy.weak+=c.weak;
-   if(c.block)this.block+=c.block;
+   if(c.block){this.block+=c.block;this.questAdd("block",c.block);}
    if(c.draw)this.draw(c.draw);}
    if(c.heal)this.calm=Math.min(this.maxCalm,this.calm+c.heal);
    exhausted=!!c.exhaust;
@@ -102,7 +129,7 @@ class Engine{
    this.energy-=(c.bCost||0);
    const gain=this.static>0?0:(c.bEnergy||0);
    this.energy+=gain;
-   if(c.bBlock)this.block+=c.bBlock;
+   if(c.bBlock){const bb=c.bBlock+(bonded?1:0);this.block+=bb;this.questAdd("block",bb);}
    if(c.bDraw)this.draw(c.bDraw);
    if(c.bHeal)this.calm=Math.min(this.maxCalm,this.calm+c.bHeal);
    if(c.bEcho)this.enemy.echo+=c.bEcho;
@@ -110,20 +137,29 @@ class Engine{
    if(c.bWeak)this.enemy.weak+=c.bWeak;
    if(c.bPower)this.power+=c.bPower;
    exhausted=!!c.exhaustB;
+   if(this.firstCast&&this.has("umbrella"))this.draw(1);
+   this.firstCast=false;
    this.events.push({type:"cast",card:c,value:gain,blockedByStatic:this.static>0&&(c.bEnergy||0)>0});
   }
   this.hand.splice(i,1);
   (exhausted?this.exhaustPile:this.discard).push(inst);
   if(this.chain>=3&&!this.over&&!this.reward){
    this.chain=0;this.stats.resonances++;this.score+=80;
-   this.events.push({type:"resonance",value:8});
-   this.dealDamage(8,"resonance");
+   const burst=this.has("radio")?12:8;
+   this.events.push({type:"resonance",value:burst});
+   this.questAdd("resonance",1);
+   this.dealDamage(burst,"resonance");
    if(this.has("splitter")){this.draw(1);this.energy+=1;}
   }
   return true;
  }
  fightWon(){
   if(this.reward||this.over)return;
+  if(this.quest&&this.quest.id==="swift"&&this.turn<=this.quest.goal)this.questDone();
+  const pIdx=PASSENGERS.findIndex(x=>x.stop===this.stopIdx);
+  if(pIdx>=0&&!this.passengers.includes(pIdx)){
+   this.passengers.push(pIdx);this.score+=120;
+   this.events.push({type:"passenger",idx:pIdx});}
   this.score+=250+(this.stop().elite?200:0)+(this.stop().boss?500:0);
   this.events.push({type:"station",stop:this.stopIdx});
   if(this.routeIdx>=ROUTE.length-1)return this.finish(true);
@@ -135,8 +171,27 @@ class Engine{
   const relicDue=this.stop().elite||this.routeIdx===1||this.routeIdx===3;
   const relicPool=RELICS.filter(r=>!this.has(r.id));
   const relicPicks=relicDue?this.shuffle([...relicPool]).slice(0,3).map(r=>r.id):[];
-  this.reward={stage:"card",cards:picks,relics:relicPicks,
+  const eventDue=this.routeIdx===0||this.routeIdx===2||this.routeIdx===4;
+  this.reward={stage:eventDue?"event":"card",cards:picks,relics:relicPicks,
+   event:eventDue?(this.rng()*EVENTS.length)|0:null,
    branchNext:ROUTE[this.routeIdx+1]==="branch"};
+ }
+ pickEvent(choiceIdx){
+  if(!this.reward||this.reward.stage!=="event")return false;
+  const ev=EVENTS[this.reward.event],ch=ev.choices[choiceIdx];
+  if(!ch)return false;
+  this.events=[];this.stats.events++;
+  if(ch.fx==="heal10")this.calm=Math.min(this.maxCalm,this.calm+10);
+  else if(ch.fx==="heal12")this.calm=Math.min(this.maxCalm,this.calm+12);
+  else if(ch.fx==="maxcalm"){this.maxCalm+=6;this.calm=Math.min(this.maxCalm,this.calm+6);}
+  else if(ch.fx==="score"){this.score+=400;this.calm=Math.min(this.maxCalm,this.calm+4);}
+  else if(ch.fx==="power")this.pendingPower+=1;
+  else if(ch.fx==="energy2")this.pendingEnergy+=2;
+  else if(ch.fx==="upgrade"){const c=this.masterDeck.find(x=>!x.up);if(c)c.up=1;}
+  else if(ch.fx==="thin"){const i=this.masterDeck.findIndex(x=>!x.up&&(x.id==="breath"||x.id==="milk"));
+   if(i>=0)this.masterDeck.splice(i,1);}
+  this.events.push({type:"event",id:ev.id,fx:ch.fx});
+  this.reward.stage="card";return true;
  }
  pickRewardCard(id){ // id null = skip, heal 5
   if(!this.reward||this.reward.stage!=="card")return false;
@@ -198,7 +253,8 @@ class Engine{
   if(this.static>0)this.static--;if(this.playerWeak>0)this.playerWeak--;
   const it=this.intent,e=this.enemy;
   this.events.push({type:"intentExec",intent:it});
-  if(it.kind==="lightsout"){this.static=2;e.str+=2;e.block+=12;}
+  if(it.kind==="finale"){this.static=2;e.str+=3;e.block+=16;this.hurtPlayer(it.x);}
+  else if(it.kind==="lightsout"){this.static=2;e.str+=2;e.block+=12;}
   else if(it.kind==="buff"){e.str+=it.x;e.block+=10;}
   else if(it.kind==="cleanse"){e.echo=Math.floor(e.echo/2);this.hurtPlayer(it.x);}
   else if(it.kind==="interrupt"){this.hurtPlayer(it.x);
@@ -213,7 +269,7 @@ class Engine{
   // Echo ticks after the enemy acts.
   if(e.echo>0){const tick=e.echo+(this.has("ticket")?2:0);
    e.echo=Math.max(0,e.echo-1);
-   this.events.push({type:"echoTick",value:tick});
+   this.events.push({type:"echoTick",value:tick});this.questAdd("echo",tick);
    const keepBlock=e.block;e.block=0; // echo ignores enemy block
    this.dealDamage(tick,"echo");e.block=keepBlock;
    if(this.reward||this.over)return true;}
@@ -237,7 +293,8 @@ function botPlay(seed,diff){
  const g=new Engine(seed,diff);let guard=0;
  while(!g.over&&guard++<800){
   if(g.reward){
-   if(g.reward.stage==="card"){
+   if(g.reward.stage==="event")g.pickEvent(g.calm<g.maxCalm*0.6?0:1);
+   else if(g.reward.stage==="card"){
     const best=g.reward.cards.map(id=>CARD_BY_ID[id])
       .sort((a,b)=>((b.dmg||0)*(b.hits||1)+(b.echo||0)*2)-((a.dmg||0)*(a.hits||1)+(a.echo||0)*2))[0];
     g.pickRewardCard(best?best.id:null);

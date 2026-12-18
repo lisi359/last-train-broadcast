@@ -7,14 +7,22 @@
 Entry for [Make the best card game on make.fun](https://make.fun/bounty/best-card-game-20261218-0000).
 
 A roguelike deckbuilder on the last metro train. You are the announcer;
-six stops, six emotion monsters, one deck of **24 dual-faced cards**.
+six stops, six emotion monsters, one deck of **32 dual-faced cards**.
 Every card has two faces: **♥ Soothe** spends Energy to damage/status the
 monster, **📻 Cast** is (usually) free — Energy, Block, Draw. Alternating
 faces builds **Resonance** (every 3rd link bursts for 8); repeating a face
 feeds **Static** (+1 enemy Strength), so every play is a real choice.
 
+- **Passengers**: soothe a monster and its human self boards your carriage.
+  Cards matching a passenger's suit hit harder and build **Bond** — fill it
+  and the whole carriage cheers (heal + draw). You finish the run with a
+  carriage full of people you helped.
+- **A quest every stop** (resonance ×2, echo total, block total, alternate
+  faces, swift soothe, bond plays) with instant payouts, plus **story
+  events** between stops — a forgotten umbrella, a glowing vending machine,
+  a busker, a quiet carriage — each a real trade-off.
 - **Deckbuilding run**: draft 1 of 3 cards after each stop (or upgrade /
-  heal), collect **6 relics**, choose the safe route or the **Elite**
+  heal), collect **10 relics**, choose the safe route or the **Elite**
   (Rush-Hour Wrath) for a guaranteed relic.
 - **Adaptive enemy AI**, honestly telegraphed: it pierces big Block,
   cleanses heavy Echo, interrupts your Resonance, heavies low Calm, and
@@ -28,8 +36,9 @@ feeds **Static** (+1 enemy Strength), so every play is a real choice.
 - Guided first run: the Resonance-building face glows, coach line on board.
 - 3 difficulties, English/中文 toggle, undo, deck viewer, keyboard play
   (1–9 / Shift+1–9 / Space / U / M), star-rated ending, best score.
-- Balance: greedy bot over 1,200 seeds per difficulty —
-  Cozy 98% / Normal 69% / Last-Minute 21% bot win rate (~20 turns/run; humans who read intents do better).
+- Balance: greedy bot over 800 seeds per difficulty —
+  Cozy 99.8% / Normal 83% / Last-Minute 55% bot win rate (~20–24 turns/run;
+  humans who read intents and quests do better).
 
 Open `game/index.html` in desktop Chrome; fully offline, no dependencies.
 Source split by job: `game/js/cards.js` (data), `engine.js` (pure logic +

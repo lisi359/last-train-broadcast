@@ -14,9 +14,10 @@ function after(action){
  render(game);
 }
 document.addEventListener("click",e=>{
- const el=e.target.closest("[data-play],[data-diff],[data-reward-card],[data-reward-relic],[data-branch],[data-upgrade-idx],[data-reward-skip],[data-reward-upgrade],[data-reward-back]");
+ const el=e.target.closest("[data-play],[data-diff],[data-event],[data-reward-card],[data-reward-relic],[data-branch],[data-upgrade-idx],[data-reward-skip],[data-reward-upgrade],[data-reward-back]");
  if(el){
   if(el.dataset.play){const[i,side]=el.dataset.play.split(":");after(game.play(+i,side));}
+  else if(el.dataset.event!==undefined&&el.dataset.event!=="")after(game.pickEvent(+el.dataset.event));
   else if(el.dataset.diff){diff=el.dataset.diff;renderTitle(diff,best());}
   else if(el.dataset.rewardCard)after(game.pickRewardCard(el.dataset.rewardCard));
   else if(el.dataset.rewardRelic)after(game.pickRewardRelic(el.dataset.rewardRelic));
@@ -54,15 +55,17 @@ renderTitle(diff,best());
 const shot=new URLSearchParams(location.search).get("shot");
 if(shot&&shot!=="title"){
  newGame(20261218);
- if(shot==="play"||shot==="boss"||shot==="reward"){
+ if(shot==="play"||shot==="boss"||shot==="reward"||shot==="event"){
   // Mid-run demo: relics, statuses, resonance primed.
-  game.relics=["ticket","cocoa","strap"];
+  game.relics=["ticket","cocoa","strap","radio"];
+  game.passengers=[0,1,3];game.bond=6;
   game.masterDeck.push({id:"fireworks",up:1},{id:"melody",up:0},{id:"blanket",up:0});
   if(shot==="boss"){game.routeIdx=5;game.stopIdx=6;game.branch="elite";game.startFight();
    game.enemy.hp=Math.round(game.enemy.maxHp*0.42);}
   game.enemy.echo=4;game.enemy.vuln=2;game.block=9;game.power=1;game.chain=2;game.lastFace="cast";
   game.hand=[{id:"fireworks",up:1},{id:"crane",up:0},{id:"tea",up:0},{id:"count",up:0},{id:"blanket",up:0}];
   game.energy=4;game.chooseIntent();
+  if(shot==="event"){game.reward={stage:"event",event:0,cards:["choir","sunrise","loop"],relics:[],branchNext:false};}
   if(shot==="reward"){game.reward={stage:"card",cards:["choir","sunrise","loop"],
     relics:["splitter"],branchNext:false};}
   render(game);
