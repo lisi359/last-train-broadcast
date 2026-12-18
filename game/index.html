@@ -1,134 +1,86 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>末班车广播 Last Train Broadcast</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#2b3a67,#0d1226 60%);color:#eef1ff;min-height:100vh}
-.wrap{max-width:1080px;margin:0 auto;padding:18px}
-h1{margin:4px 0;font-size:34px;letter-spacing:2px}h1 small{font-size:14px;color:#9fb0e8;letter-spacing:1px}
-.sub{color:#b9c4ee;margin:0 0 14px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
-.pill{background:#1a2347;border:1px solid #33427c;border-radius:999px;padding:7px 14px;font-weight:600}
-.pill b{color:#ffd479}
-.stations{display:flex;gap:8px;margin:12px 0}
-.st{flex:1;text-align:center;padding:8px;border-radius:10px;background:#141b3a;border:1px solid #2a3770;color:#8fa0d8}
-.st.on{background:#31448f;color:#fff;border-color:#ffd479}.st.done{background:#1d4d3a;color:#bff0d6}
-.monster{background:linear-gradient(180deg,#1c2650,#141b3a);border:1px solid #3a4a8f;border-radius:16px;padding:16px;display:flex;gap:18px;align-items:center}
-.face{font-size:76px;line-height:1;filter:drop-shadow(0 6px 14px #0008);animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-7px)}}
-.meter{height:18px;background:#0a0f24;border-radius:99px;overflow:hidden;border:1px solid #33427c}
-.meter>i{display:block;height:100%;background:linear-gradient(90deg,#ff9d6c,#ffd479,#8ef0b3);transition:width .5s}
-.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px;margin:16px 0}
-.card{background:linear-gradient(180deg,#f6ecd8,#e9d9b8);color:#2a2118;border-radius:14px;padding:12px;box-shadow:0 10px 24px #0007;transition:transform .15s}
-.card:hover{transform:translateY(-5px) rotate(-.5deg)}
-.card h3{margin:0 0 2px;font-size:18px}.card .en{color:#7a6a4d;font-size:12px;margin-bottom:8px}
-.face-btn{width:100%;text-align:left;border:2px solid #c9b183;background:#fff8ea;border-radius:10px;padding:9px;margin:5px 0;cursor:pointer;font-size:14px}
-.face-btn:hover{border-color:#31448f}.face-btn:disabled{opacity:.42;cursor:not-allowed}
-.face-btn b{color:#31448f}.cost{float:right;background:#31448f;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
-button.act{background:#ffd479;border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer;color:#2a2118}
-button.ghost{background:transparent;color:#b9c4ee;border:1px solid #33427c;border-radius:12px;padding:11px 18px;cursor:pointer}
-.log{background:#0a0f24;border:1px solid #26336a;border-radius:12px;padding:12px 16px;min-height:64px;color:#c6d0f5}
-.overlay{position:fixed;inset:0;background:#05081add;display:none;place-items:center;z-index:9}
-.overlay.show{display:grid}.panel{background:#1a2347;border:1px solid #ffd479;border-radius:18px;padding:30px;max-width:560px;text-align:center;margin:16px}
-.train{font-size:15px;color:#8fa0d8;white-space:nowrap;overflow:hidden}
-</style></head><body><div class="wrap">
-<h1>🚇 末班车广播 <small>LAST TRAIN BROADCAST</small></h1>
-<p class="sub">末班地铁上，每位乘客心里都坐着一只情绪怪。你是广播员：每张牌都是双面的——<b>翻到广播面</b>获得能量，<b>翻到安抚面</b>花能量安抚它。3 站之内，把它们都哄下车。</p>
-<div class="train" id="train">🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃🚃</div>
-<div class="stations" id="stations"></div>
-<div class="bar">
- <span class="pill">❤️ 镇定 <b id="calm"></b></span>
- <span class="pill">🔋 广播能量 <b id="energy"></b></span>
- <span class="pill">🂠 牌堆 <b id="deck"></b></span>
- <span class="pill">↩️ 回合 <b id="turn"></b></span>
- <span class="pill" id="shieldPill" style="display:none">🛡️ 屏蔽 <b id="shield"></b></span>
+<title>Last Train Broadcast · 末班车广播</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="stars" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <h1>🚇 <span id="t-title">Last Train Broadcast</span> <small>末班车广播</small></h1>
+    <div class="head-btns">
+      <span class="pill score-pill">⭐ <b id="score">0</b></span>
+      <button class="icon-btn" id="langBtn" title="Language / 语言">中文</button>
+      <button class="icon-btn" id="muteBtn" title="Sound (M)">🔊</button>
+      <button class="icon-btn" id="howBtn" title="How to play">?</button>
+    </div>
+  </header>
+  <div class="stations" id="stations"></div>
+  <section class="table">
+    <div class="monster">
+      <div class="face" id="face">😰</div>
+      <div class="monster-main">
+        <h2><span id="mname"></span> <span class="speech" id="speech"></span></h2>
+        <p id="mdesc"></p>
+        <div class="meter"><i id="mbar"></i><span id="mprog"></span></div>
+        <div class="resonance">
+          <span id="resLabel"></span>
+          <span class="chain" id="chain"></span>
+          <small id="resHint"></small>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="opp-hand" id="oppHand" title="Opponent intent deck"></div>
+      <div class="intent" id="intent"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+  <div class="hand" id="hand"></div>
+  <div class="controls">
+    <button class="act" id="endBtn"></button>
+    <button class="ghost" id="undoBtn"></button>
+    <button class="ghost" id="restartBtn"></button>
+    <span class="keys" id="keysHint"></span>
+  </div>
+  <div class="log" id="log" aria-live="polite"></div>
 </div>
-<div id="opp" style="text-align:center;font-size:30px;letter-spacing:6px" title="情绪怪的手牌">🂠🂠🂠🂠🂠</div>
-<div class="monster"><div class="face" id="face"></div><div style="flex:1">
- <h2 id="mname" style="margin:0"></h2><p id="mdesc" style="color:#b9c4ee;margin:6px 0"></p>
- <div class="meter"><i id="mbar"></i></div>
- <p style="margin:6px 0 0">安抚进度 <b id="mprog"></b> · 每回合结束它让你镇定 <b id="mdrain"></b> · 本站还剩 <b id="mturns"></b> 回合到站</p>
+
+<div class="overlay show" id="titleOv"><div class="panel title-panel">
+  <div class="title-art">🚇🌙</div>
+  <h2>Last Train Broadcast</h2>
+  <p class="title-zh">末 班 车 广 播</p>
+  <p id="titleDesc"></p>
+  <div class="diff-row" id="diffRow"></div>
+  <button class="act big" id="startBtn"></button>
+  <button class="ghost" id="tutorialBtn"></button>
+  <p class="best" id="bestLine"></p>
 </div></div>
-<div class="hand" id="hand"></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap">
- <button class="act" id="end">🔔 报站 · 结束回合</button>
- <button class="ghost" id="restart">重新发车</button>
- <button class="ghost" id="how">玩法</button>
-</div>
-<p></p><div class="log" id="log"></div>
-</div>
-<div class="overlay show" id="title"><div class="panel"><div style="font-size:64px">🚇🌙</div><h2>末班车广播</h2><p>LAST TRAIN BROADCAST<br>双面卡牌 · 安抚三只情绪怪，陪它们坐到终点站。<br>每张牌二选一：📻广播面得能量，💛安抚面花能量。约5分钟一局。</p><button class="act" onclick="document.getElementById('title').classList.remove('show')">▶ 发车</button></div></div>
-<div class="overlay" id="ov"><div class="panel"><h2 id="ovT"></h2><p id="ovP"></p>
-<button class="act" onclick="start()">再坐一趟末班车</button></div></div>
-<script>
-"use strict";
-// 12 张双面卡：a=安抚面(花费1能量) b=广播面(免费得能量)
-const CARDS=[
- {n:"深呼吸",en:"Deep Breath",soothe:4,energy:1,txt:"慢慢呼气，肩膀放下来。"},
- {n:"热豆浆",en:"Warm Soy Milk",soothe:4,energy:1,txt:"捧在手里，暖意先到。"},
- {n:"窗外夜色",en:"Night Window",soothe:3,energy:2,txt:"城市的灯一盏盏往后退。"},
- {n:"轻声报站",en:"Soft Announcement",soothe:3,energy:2,txt:"下一站，快到了。"},
- {n:"耳机里的歌",en:"A Familiar Song",soothe:3,energy:2,draw:1,txt:"前奏一响，心就慢了。抽1张。"},
- {n:"让个座",en:"Offer a Seat",soothe:4,energy:1,calm:1,txt:"坐下吧。镇定+1。"},
- {n:"数站牌",en:"Count the Stops",soothe:2,energy:3,txt:"一站，两站，就快到家了。"},
- {n:"车厢暖风",en:"Warm Air",soothe:2,energy:3,shield:2,txt:"暖风挡住冷意。屏蔽+2。"},
- {n:"一句晚安",en:"Good Night",soothe:5,energy:1,cost:2,txt:"广播里轻轻的一句。花费2能量。"},
- {n:"靠窗小憩",en:"Window Nap",soothe:2,energy:2,calm:2,txt:"眯五分钟。镇定+2。"},
- {n:"终点站的灯",en:"Terminus Light",soothe:5,energy:2,cost:2,txt:"看，终点站亮着灯。花费2能量。"},
- {n:"把心事放下",en:"Set It Down",soothe:3,energy:3,shield:1,txt:"先放在座位边，明天再说。屏蔽+1。"},
-];
-const STOPS=[
- {st:"第1站 · 霓虹广场",name:"焦虑怪",face:"😰",need:24,turns:3,drain:2,desc:"它不停看表，怕赶不上明天的事。"},
- {st:"第2站 · 河畔公园",name:"疲惫怪",face:"🥱",need:34,turns:3,drain:3,desc:"它靠在扶手上，眼皮直打架。"},
- {st:"第3站 · 终点站 · 家",name:"孤独怪",face:"🥺",need:44,turns:4,drain:4,desc:"整节车厢只剩它，和你的广播。"},
-];
-let S;
-const $=id=>document.getElementById(id);
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function log(m){$("log").innerHTML=m}
-function start(){S={calm:14,station:0,prog:0,turn:1,turnsLeft:STOPS[0].turns,energy:2,shield:0,
- deck:shuffle(CARDS.map((_,i)=>i)),discard:[],hand:[],over:false,played:0};
- $("ov").classList.remove("show");draw(5);
- log("📻 「各位乘客，末班车即将发车。请把心事放好，我们一站一站回家。」");render()}
-function draw(n){for(let k=0;k<n;k++){if(!S.deck.length){S.deck=shuffle(S.discard);S.discard=[]}
- if(S.deck.length&&S.hand.length<8)S.hand.push(S.deck.pop())}}
-function play(i,side){if(S.over)return;const c=CARDS[S.hand[i]],cost=c.cost||1;
- if(side==="soothe"){if(S.energy<cost)return;S.energy-=cost;S.prog+=c.soothe;
-  if(c.calm)S.calm+=c.calm;if(c.shield)S.shield+=c.shield;if(c.draw)draw(c.draw);
-  log(`💛 安抚面「${c.n}」：${c.txt} 安抚 +${c.soothe}。`);}
- else{S.energy+=c.energy;log(`📻 广播面「${c.n}」：能量 +${c.energy}。广播声在车厢里荡开。`);}
- S.discard.push(S.hand.splice(i,1)[0]);S.played++;
- if(S.prog>=STOPS[S.station].need)return nextStation();render()}
-function nextStation(){const m=STOPS[S.station];
- if(S.station===2)return end(true);
- S.station++;S.prog=0;S.turnsLeft=STOPS[S.station].turns;S.calm+=4;S.energy=2;S.shield=0;
- S.discard.push(...S.hand);S.hand=[];draw(5);
- log(`🚉 ${m.name}在${m.st.split("·")[1]||""}下车了，朝你挥了挥手。镇定 +4，下一站：${STOPS[S.station].name}。`);render()}
-function endTurn(){if(S.over)return;const m=STOPS[S.station];
- let dmg=Math.max(0,m.drain-S.shield);S.shield=0;S.calm-=dmg;S.turnsLeft--;S.turn++;
- if(S.calm<=0)return end(false,"你的镇定被耗光了，广播里只剩下电流声……");
- if(S.turnsLeft<=0)return end(false,`列车到站了，${m.name}还没被安抚好，跟着人群消失在站台。`);
- S.discard.push(...S.hand);S.hand=[];S.energy=2;draw(5);
- log(`🔔 报站声响起。${m.name}让你镇定 -${dmg}。新回合：能量回到 2，抽 5 张。`);render()}
-function end(win,msg){S.over=true;render();
- $("ovT").textContent=win?"🌙 终点站到了":"🚧 这一趟没能到家";
- $("ovP").textContent=win?`三只情绪怪都安心下车了。你一共打出 ${S.played} 张牌，镇定还剩 ${S.calm}。广播最后说：「晚安，明天见。」`:msg;
- $("ov").classList.add("show")}
-function render(){const m=STOPS[S.station];
- $("calm").textContent=S.calm;$("energy").textContent=S.energy;$("deck").textContent=S.deck.length;
- $("turn").textContent=S.turn;$("shield").textContent=S.shield;
- $("shieldPill").style.display=S.shield?"":"none";
- $("stations").innerHTML=STOPS.map((s,i)=>`<div class="st ${i<S.station?"done":i===S.station?"on":""}">${i<S.station?"✅ ":i===S.station?"🚇 ":""}${s.st}</div>`).join("");
- $("face").textContent=m.face;$("mname").textContent=m.name;$("mdesc").textContent=m.desc;
- $("mbar").style.width=Math.min(100,S.prog/m.need*100)+"%";
- $("mprog").textContent=`${S.prog} / ${m.need}`;$("mdrain").textContent="-"+m.drain;$("mturns").textContent=S.turnsLeft;
- $("hand").innerHTML=S.hand.map((ci,i)=>{const c=CARDS[ci],cost=c.cost||1;return `<div class="card">
-  <h3>${c.n}</h3><div class="en">${c.en} · 双面卡</div>
-  <button class="face-btn" ${S.energy<cost?"disabled":""} onclick="play(${i},'soothe')"><span class="cost">-${cost}🔋</span>💛 <b>安抚面</b> +${c.soothe}<br><small>${c.txt}</small></button>
-  <button class="face-btn" onclick="play(${i},'cast')">📻 <b>广播面</b> 能量 +${c.energy}</button></div>`}).join("")
-  ||'<p style="color:#b9c4ee">手牌打完了，报站结束回合吧。</p>'}
-$("end").onclick=endTurn;$("restart").onclick=start;
-$("how").onclick=()=>log("玩法：每回合抽5张、能量2。每张牌二选一：广播面免费得能量，安抚面花能量加安抚进度。在本站回合用完前把进度打满，情绪怪就下车；它每回合会扣你镇定，镇定归零或到站没安抚好就输。3站全过关获胜，约5分钟一局。");
-document.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();endTurn()}});
-start();
-</script></body></html>
+
+<div class="overlay" id="howOv"><div class="panel">
+  <h2 id="howTitle"></h2>
+  <ol class="how-list" id="howList"></ol>
+  <button class="act" id="howClose"></button>
+</div></div>
+
+<div class="overlay" id="blessingOv"><div class="panel wide">
+  <h2 id="blessingTitle"></h2>
+  <p id="blessingDesc"></p>
+  <div class="blessing-row" id="blessingRow"></div>
+</div></div>
+
+<div class="overlay" id="endOv"><div class="panel">
+  <div class="title-art" id="endArt">🌙</div>
+  <h2 id="endTitle"></h2>
+  <div class="stars-row" id="endStars"></div>
+  <p id="endDesc"></p>
+  <div class="end-stats" id="endStats"></div>
+  <button class="act big" id="againBtn"></button>
+</div></div>
+
+<script src="js/cards.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body></html>
