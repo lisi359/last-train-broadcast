@@ -1,202 +1,277 @@
-// Rendering and bilingual text for Last Train Broadcast.
-// renderAll() paints engine state: stations, monster, intent, hand, stats, log.
+// UI rendering + juice: SVG monsters, floating numbers, particles, shake.
 "use strict";
-const $ = (id) => document.getElementById(id);
-let LANG = "en";
-const TEXT = {
-  titleDesc: {
-    en: "You are the announcer on the last metro train. Every card is dual-faced: Broadcast for energy, Soothe to calm the emotion monster riding with you. Clear 3 stops before your Calm runs out. About 5 minutes.",
-    zh: "你是末班地铁的广播员。每张牌都是双面的：广播面得能量，安抚面哄好同车的情绪怪。镇定耗光前过完 3 站，约 5 分钟一局。",
-  },
-  start: { en: "▶ Depart", zh: "▶ 发车" },
-  tutorial: { en: "How to play", zh: "玩法教程" },
-  howTitle: { en: "How to play", zh: "玩法" },
-  how: {
-    en: [
-      "Each turn: draw 5 cards, start with 2 energy.",
-      "Every card is dual-faced — 📻 Broadcast gains energy for free; 💛 Soothe spends energy to calm the monster.",
-      "Alternate Broadcast → Soothe → Broadcast to build Resonance: every 3rd link soothes +3 for free.",
-      "The monster shows its Intent a turn ahead. Soothe 9+ in one turn to weaken or cancel it.",
-      "Fill the Soothe meter before the stop arrives. Between stops, pick 1 of 3 blessings.",
-      "Keys: 1–5 Broadcast, Shift+1–5 Soothe, Space end turn, U undo, M mute.",
-    ],
-    zh: [
-      "每回合抽 5 张，能量从 2 开始。",
-      "每张牌双面二选一：📻 广播面免费得能量，💛 安抚面花能量安抚情绪怪。",
-      "广播→安抚→广播交替打出攒共鸣：每满 3 连免费安抚 +3。",
-      "情绪怪提前亮出意图；本回合安抚满 9 就能削弱或取消它。",
-      "到站前把安抚进度打满；站间三选一拿祝福。",
-      "按键：1–5 广播，Shift+1–5 安抚，空格结束回合，U 撤销，M 静音。",
-    ],
-  },
-  gotIt: { en: "Got it", zh: "知道了" },
-  endTurn: { en: "🔔 Announce · End turn", zh: "🔔 报站 · 结束回合" },
-  undo: { en: "↩ Undo", zh: "↩ 撤销" },
-  restart: { en: "Restart", zh: "重新发车" },
-  keys: { en: "1–5 Broadcast · Shift+1–5 Soothe · Space end turn", zh: "1–5 广播 · Shift+1–5 安抚 · 空格结束回合" },
-  calm: { en: "Calm", zh: "镇定" }, energy: { en: "Energy", zh: "能量" },
-  deck: { en: "Deck", zh: "牌堆" }, turn: { en: "Turn", zh: "回合" },
-  shield: { en: "Shield", zh: "屏蔽" }, score: { en: "Score", zh: "分数" },
-  resonance: { en: "🎵 Resonance", zh: "🎵 共鸣" },
-  resHint: { en: "alternate faces · 3rd link soothes +3", zh: "交替翻面 · 满3连安抚+3" },
-  intent: { en: "Intent", zh: "意图" },
-  countered: { en: "✓ Countered — weakened!", zh: "✓ 已压制，意图削弱！" },
-  counterHint: { en: "Soothe 9+ this turn to counter", zh: "本回合安抚满9可压制" },
-  oppHand: { en: "Intent deck", zh: "意图牌堆" },
-  turnsLeft: { en: "turns to stop", zh: "回合到站" },
-  sootheFace: { en: "Soothe", zh: "安抚面" }, castFace: { en: "Broadcast", zh: "广播面" },
-  emptyHand: { en: "Hand empty — announce the stop to end the turn.", zh: "手牌打完了，报站结束回合吧。" },
-  blessingTitle: { en: "🚉 It got off with a wave. Choose a blessing", zh: "🚉 它挥挥手下车了，选一个祝福" },
-  blessingDesc: { en: "Blessings last the whole run and stack.", zh: "祝福整局有效，可以叠加。" },
-  winTitle: { en: "🌙 Terminus reached", zh: "🌙 终点站到了" },
-  loseTitle: { en: "🚧 Missed the last train home", zh: "🚧 这一趟没能到家" },
-  winDesc: {
-    en: "All three emotion monsters got off calm. The last announcement says: “Good night. See you tomorrow.”",
-    zh: "三只情绪怪都安心下车了。广播最后说：「晚安，明天见。」",
-  },
-  loseCalm: {
-    en: "Your Calm ran out; the speaker faded to static. Rest — the next train is yours.",
-    zh: "镇定耗光了，广播里只剩下电流声。休息一下，下一班车再来。",
-  },
-  loseMissed: {
-    en: "The train arrived before it was soothed; it slipped into the platform crowd. One more run?",
-    zh: "到站时还没安抚好，它跟着人群消失在站台。再坐一趟？",
-  },
-  again: { en: "Ride again", zh: "再坐一趟末班车" },
-  best: { en: "Best score", zh: "最高分" },
-  opening: {
-    en: "📻 “Passengers, the last train is departing. Set your worries down — we ride home, stop by stop.”",
-    zh: "📻「各位乘客，末班车即将发车。请把心事放好，我们一站一站回家。」",
-  },
+const $=id=>document.getElementById(id);
+let lang="en";
+const T={
+ en:{title:"Last Train Broadcast",start:"▶ Board the Last Train",how:"How to play",close:"Got it",
+  endTurn:"End Turn ⏭",undo:"↩ Undo",restart:"↻ Restart",deck:"Your Deck",conductor:"You · Announcer",
+  energy:"ENERGY",calm:"Calm",block:"Block",power:"Power",weak:"Weak",static:"Static",
+  echo:"Echo",vuln:"Vulnerable",str:"Strength",soothe:"♥ Soothe",cast:"📻 Cast",
+  resonance:"Resonance",resHint:"Alternate faces ×3 = burst 8. Same face twice feeds Static (+1 enemy Strength).",
+  piles:(d,x,e)=>`Draw ${d} · Discard ${x} · Exhaust ${e}`,
+  keys:"Keys: 1–9 Soothe · Shift+1–9 Cast · Space End Turn · U Undo · M Mute",
+  titleDesc:"You are the announcer on the last metro train. Six stops, six emotion monsters, one deck of dual-faced cards. Soothe them home before your Calm runs out — draft cards, grab relics, brave the elite, and face Loneliness at the terminus.",
+  features:["🃏 24 dual-faced cards","🗺️ 6 stops + elite branch","🏺 6 relics","🧠 Adaptive enemy AI","👑 Boss with a phase change"],
+  how:["Every card has two faces: ♥ Soothe spends Energy to damage and status the monster; 📻 Cast is (usually) free — Energy, Block, Draw.",
+   "Alternate faces to build Resonance: every 3rd link bursts for 8. Play the same face twice in a row and Static feeds the monster +1 Strength.",
+   "Read the Intent bubble: the monster adapts — it pierces big Block, cleanses heavy Echo, interrupts your Resonance, and finishes low Calm.",
+   "Echo ticks after the enemy acts and ignores its Block. Vulnerable = +50% Soothe. Weak = enemy hits softer.",
+   "After each stop: draft 1 of 3 cards (or upgrade / heal), collect relics, and choose the safe route or the Elite for better loot.",
+   "Survive all 6 stops. At half HP, Loneliness kills the lights: Static blocks your Cast Energy."],
+  rewardCard:"🎁 Choose a card",rewardCardDesc:"Add it to your deck for the rest of the run.",
+  rewardRelic:"🏺 Choose a relic",rewardRelicDesc:"Relics last the whole run.",
+  branch:"🗺️ The line forks",branchDesc:"Safe route, or the Elite for a guaranteed relic?",
+  safe:"🌙 Safe: Insomnia",safeDesc:"A gentler fight. Keep your Calm for the tunnel ahead.",
+  elite:"🔥 ELITE: Rush-Hour Wrath",eliteDesc:"Much tougher — but drops a relic.",
+  skipHeal:"Skip · Heal 5",upgrade:"⬆ Upgrade a card instead",
+  win:"🌅 Everyone's Home",lose:"🌑 The Train Goes Dark",
+  winDesc:"The last monster steps off smiling. The carriage is quiet, and so are you.",
+  loseDesc:"Your voice fades into static. The train rolls on without you… this time.",
+  again:"▶ Ride Again",best:s=>s?`Best score: ${s}`:"",
+  intent:{attack:(x)=>[`⚔️ Attack ${x}`,"It will hit you for this much."],
+   heavy:x=>[`💥 Heavy ${x}`,"It smells weakness. Block up!"],
+   pierce:x=>[`🗡️ Pierce ${x}`,"Ignores your Block — it read your defence."],
+   multi:(x,h)=>[`⚔️⚔️ ${x} × ${h}`,"Two quick hits."],
+   buff:()=>[`📈 Gathering itself`,"+Strength and Block. Burst it down."],
+   cleanse:x=>[`🧹 Shake off · ${x}`,"Halves its Echo, then hits."],
+   interrupt:x=>[`🔇 Interrupt · ${x}`,"Hits, discards a card, breaks Resonance."],
+   static:x=>[`📡 Static ${x}`,"Hits; your Casts give no Energy for 2 turns."],
+   debuff:x=>[`🌧️ Gloom ${x}`,"Hits; your Soothes weaken for 2 turns."],
+   lightsout:()=>[`🌑 LIGHTS OUT`,"Static 2 turns, +2 Strength, +12 Block."]},
+  log:{resonance:"✨ Resonance burst!",staticBuild:"📡 Static! The monster grows stronger…",
+   phase:"🌑 Loneliness kills the lights!",station:"🚉 Stop cleared!",echoTick:v=>`🔊 Echo rings for ${v}!`,
+   hurt:v=>`💢 You take ${v}.`,blocked:"🛡️ Fully blocked!",castBlocked:"📡 Static ate your Energy!"}},
+ zh:{title:"末班车广播",start:"▶ 登上末班车",how:"玩法说明",close:"知道了",
+  endTurn:"结束回合 ⏭",undo:"↩ 撤销",restart:"↻ 重开",deck:"你的牌组",conductor:"你 · 广播员",
+  energy:"能量",calm:"镇定",block:"格挡",power:"柔音",weak:"虚弱",static:"杂音",
+  echo:"回声",vuln:"脆弱",str:"力量",soothe:"♥ 安抚",cast:"📻 广播",
+  resonance:"共鸣",resHint:"交替出面×3=爆发8。连出同面两次喂杂音(敌人力量+1)。",
+  piles:(d,x,e)=>`抽牌堆 ${d} · 弃牌 ${x} · 消耗 ${e}`,
+  keys:"按键:1–9安抚 · Shift+1–9广播 · 空格结束回合 · U撤销 · M静音",
+  titleDesc:"你是末班地铁的广播员。6站、6只情绪怪、一副双面牌。在镇定耗尽前把它们安抚回家——选牌构筑、收集遗物、挑战精英,终点站直面孤独怪。",
+  features:["🃏 24张双面牌","🗺️ 6站+精英分支","🏺 6件遗物","🧠 自适应敌人AI","👑 首领阶段变化"],
+  how:["每张牌两面:♥安抚花能量打怪上状态;📻广播通常免费,得能量/格挡/抽牌。",
+   "交替出面攒共鸣:第3连爆发8。连出同面两次,杂音让怪力量+1。",
+   "看意图气泡:怪会适应——你格挡高它穿透,回声高它清除,共鸣将满它打断,你残血它重击。",
+   "回声在怪行动后结算且无视其格挡。脆弱=安抚+50%。虚弱=怪打人更轻。",
+   "每站后:三选一拿牌(或升级/回血)、拿遗物,选安全路线或精英拿更好奖励。",
+   "活过6站。孤独怪半血关灯:杂音封你的广播能量。"],
+  rewardCard:"🎁 选一张牌",rewardCardDesc:"加入牌组,陪你跑完全程。",
+  rewardRelic:"🏺 选一件遗物",rewardRelicDesc:"遗物全程生效。",
+  branch:"🗺️ 线路分叉",branchDesc:"走安全路线,还是打精英拿遗物?",
+  safe:"🌙 安全:失眠怪",safeDesc:"更温和的一战,留镇定给后面的隧道。",
+  elite:"🔥 精英:早高峰之怒",eliteDesc:"难得多——但必掉遗物。",
+  skipHeal:"跳过 · 镇定+5",upgrade:"⬆ 改为升级一张牌",
+  win:"🌅 大家都到家了",lose:"🌑 车厢暗了下来",
+  winDesc:"最后一只怪笑着下车。车厢安静下来,你也是。",
+  loseDesc:"你的声音消散在杂音里。列车继续向前……这一次没有你。",
+  again:"▶ 再坐一次",best:s=>s?`最高分:${s}`:"",
+  intent:{attack:x=>[`⚔️ 攻击 ${x}`,"回合结束打你这么多。"],
+   heavy:x=>[`💥 重击 ${x}`,"它闻到了虚弱。快格挡!"],
+   pierce:x=>[`🗡️ 穿透 ${x}`,"无视格挡——它看穿了你的防御。"],
+   multi:(x,h)=>[`⚔️⚔️ ${x} × ${h}`,"快速两连击。"],
+   buff:()=>[`📈 蓄势`,"力量+、格挡+。爆发打它。"],
+   cleanse:x=>[`🧹 抖落 · ${x}`,"回声减半,然后攻击。"],
+   interrupt:x=>[`🔇 打断 · ${x}`,"攻击、弃你一张牌、断共鸣。"],
+   static:x=>[`📡 杂音 ${x}`,"攻击;2回合内广播不得能量。"],
+   debuff:x=>[`🌧️ 阴云 ${x}`,"攻击;2回合内安抚变弱。"],
+   lightsout:()=>[`🌑 关灯`,"杂音2回合,力量+2,格挡+12。"]},
+  log:{resonance:"✨ 共鸣爆发!",staticBuild:"📡 杂音!怪变强了……",
+   phase:"🌑 孤独怪关掉了所有灯!",station:"🚉 到站!",echoTick:v=>`🔊 回声响了 ${v} 点!`,
+   hurt:v=>`💢 你受到 ${v} 点。`,blocked:"🛡️ 完全挡下!",castBlocked:"📡 杂音吃掉了能量!"}},
 };
-const t = (key) => TEXT[key][LANG];
-const pick = (obj, zhKey, enKey) => (LANG === "zh" ? obj[zhKey] : obj[enKey]);
-
-function faceFor(g) {
-  const m = STOPS[g.station];
-  const r = g.prog / g.need();
-  return m.faces[r >= 1 ? 3 : r >= 0.66 ? 2 : r >= 0.33 ? 1 : 0];
+function monsterSVG(stop,mood){ // mood 0 angry .. 2 calm; shape varies per stop
+ const c=stop.color,sh=stop.shape;
+ const mouth=mood===2?"M70 118 Q100 140 130 118":mood===1?"M78 126 Q100 132 122 126":"M74 132 Q100 112 126 132";
+ const brow=mood===0?`<path d="M52 66 L84 78 M148 66 L116 78" stroke="#1a1033" stroke-width="7" stroke-linecap="round"/>`:"";
+ const extras=[
+  `<circle cx="100" cy="26" r="14" fill="#fff" stroke="#1a1033" stroke-width="4"/><path d="M100 26 L100 16 M100 26 L108 30" stroke="#1a1033" stroke-width="4" stroke-linecap="round"/>`,
+  `<path d="M138 30 q14-16 26-4 q-14 4-12 16 q-10-2-14-12" fill="#ffe9a8"/>`,
+  `<path d="M40 44 l10 10 M60 30 l8 12 M150 36 l-9 11" stroke="#ddd6fe" stroke-width="5" stroke-linecap="round"/>`,
+  `<path d="M58 34 L74 8 L92 32 L108 6 L124 32 L142 10 L146 40" fill="#f43f5e" stroke="#881337" stroke-width="3"/>`,
+  `<path d="M100 6 L84 40 L104 40 L88 72" fill="none" stroke="#fef08a" stroke-width="7" stroke-linejoin="round"/>`,
+  `<rect x="56" y="18" width="88" height="26" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><path d="M66 31 h68" stroke="#94a3b8" stroke-width="4"/>`,
+  `<path d="M52 40 Q100 2 148 40 L138 22 Q100 0 62 22 Z" fill="#312e81"/><circle cx="100" cy="14" r="7" fill="#c7d2fe"/>`,
+ ][sh]||"";
+ return `<svg viewBox="0 0 200 200">
+  <defs><radialGradient id="mg" cx="42%" cy="32%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".55"/>
+  <stop offset="45%" stop-color="${c}"/><stop offset="100%" stop-color="${c}" stop-opacity=".72"/></radialGradient></defs>
+  <ellipse cx="100" cy="182" rx="58" ry="10" fill="#000" opacity=".35"/>
+  <path d="M100 34 C146 34 168 72 166 112 C164 152 138 178 100 178 C62 178 36 152 34 112 C32 72 54 34 100 34Z" fill="url(#mg)"/>
+  <circle cx="58" cy="118" r="13" fill="#ffffff" opacity=".28"/><circle cx="142" cy="118" r="13" fill="#ffffff" opacity=".28"/>
+  ${extras}${brow}
+  <circle cx="72" cy="94" r="11" fill="#fff"/><circle cx="128" cy="94" r="11" fill="#fff"/>
+  <circle cx="72" cy="96" r="5.5" fill="#1a1033"/><circle cx="128" cy="96" r="5.5" fill="#1a1033"/>
+  <path d="${mouth}" fill="none" stroke="#1a1033" stroke-width="6" stroke-linecap="round"/>
+ </svg>`;
 }
-function speechFor(g) {
-  const m = STOPS[g.station];
-  const r = g.prog / g.need();
-  const lines = LANG === "zh" ? m.lines : m.linesEn;
-  return lines[r >= 0.66 ? 2 : r >= 0.33 ? 1 : 0];
+function cardHTML(inst,opts){
+ opts=opts||{};const c=CARD_BY_ID[inst.id],suit=SUITS[c.suit];
+ const name=lang==="zh"?c.n:c.en,txt=lang==="zh"?c.txt:c.txtEn;
+ const rar=["","◆ ","★ "][c.rar];
+ return `<div class="card rar${c.rar}" style="--suit:${suit.color};--tilt:${opts.tilt||0}deg;--lift:${opts.lift||0}px" ${opts.attrs||""}>
+  <div class="cost">${c.cost}</div>${inst.up?'<div class="up-badge">⬆+</div>':""}
+  <div class="art">${c.icon}</div><h3>${name}</h3>
+  <div class="suitline">${rar}${suit.icon} ${lang==="zh"?suit.zh:suit.en}</div>
+  <p>${txt}</p>${opts.buttons||""}</div>`;
 }
-function renderStations(g) {
-  $("stations").innerHTML = STOPS.map((s, i) =>
-    `<div class="st ${i < g.station ? "done" : i === g.station ? "on" : ""}">${
-      i < g.station ? "✅ " : i === g.station ? "🚇 " : ""}${pick(s, "st", "stEn")}</div>`).join("");
+let logLines=[];
+function setLog(s){logLines=[s];$("log").textContent=s;}
+function floater(text,cls,x,y){
+ const f=document.createElement("div");f.className="floater "+(cls||"");f.textContent=text;
+ f.style.left=x+"%";f.style.top=y+"%";$("fx").appendChild(f);
+ setTimeout(()=>f.remove(),1100);
 }
-function renderMonster(g) {
-  const m = STOPS[g.station];
-  $("face").textContent = faceFor(g);
-  $("mname").textContent = pick(m, "name", "nameEn");
-  $("speech").textContent = speechFor(g);
-  $("mdesc").textContent = pick(m, "desc", "descEn");
-  $("mbar").style.width = Math.min(100, (g.prog / g.need()) * 100) + "%";
-  $("mprog").textContent =
-    `💛 ${g.prog} / ${g.need()} · ⏳ ${g.turnsLeft} ${t("turnsLeft")}`;
-  $("resLabel").textContent = t("resonance");
-  $("resHint").textContent = t("resHint");
-  $("chain").innerHTML = [0, 1, 2].map((i) =>
-    `<i class="${i < g.chain ? "on" : ""}"></i>`).join("");
+function sparks(x,y,n){
+ for(let i=0;i<(n||12);i++){const s=document.createElement("div");s.className="spark";
+  s.style.left=x+"%";s.style.top=y+"%";
+  s.style.setProperty("--dx",((Math.random()-0.5)*220)+"px");
+  s.style.setProperty("--dy",((Math.random()-0.7)*200)+"px");
+  $("fx").appendChild(s);setTimeout(()=>s.remove(),850);}
 }
-function renderIntent(g) {
-  const it = g.intent(), def = INTENTS[it.kind];
-  const desc = (LANG === "zh" ? def.desc : def.descEn).replace("{x}", it.x);
-  $("oppHand").innerHTML =
-    `<span>${t("oppHand")}</span>` +
-    STOPS[g.station].intents.map((_, i) =>
-      `<span class="opp-card ${i === STOPS[g.station].turns - g.turnsLeft ? "face-up" : ""}">${
-        i === STOPS[g.station].turns - g.turnsLeft ? def.icon : "🌙"}</span>`).join("");
-  const box = $("intent");
-  box.className = "intent" + (it.countered ? " countered" : "");
-  box.innerHTML = `${def.icon} ${t("intent")}: ${pick(def, "zh", "en")} ${it.x}` +
-    `<small>${desc} · ${it.countered ? t("countered") : `${t("counterHint")} (${g.sootheThisTurn}/9)`}</small>`;
+function playEvents(g){
+ const t=T[lang];
+ for(const ev of g.events){
+  if(ev.type==="hit"&&ev.value>0){floater("-"+ev.value,"",16+Math.random()*10,26+Math.random()*14);
+   sparks(22,38,10);const m=$("monster");m.classList.remove("hit");void m.offsetWidth;m.classList.add("hit");
+   Sound.hit(ev.value);}
+  else if(ev.type==="echoTick"){floater("🔊 -"+ev.value,"echo",20,18);setLog(t.log.echoTick(ev.value));Sound.echo();}
+  else if(ev.type==="hurt"){if(ev.value>0){floater("-"+ev.value,"hurt",30,68);
+    const sc=$("scene");sc.classList.remove("shake","hurt-flash");void sc.offsetWidth;
+    sc.classList.add("shake","hurt-flash");setTimeout(()=>sc.classList.remove("hurt-flash"),450);
+    setLog(t.log.hurt(ev.value));Sound.hurt();}
+   else setLog(t.log.blocked);}
+  else if(ev.type==="intentExec"){const m=$("monster");m.classList.remove("lunge");void m.offsetWidth;m.classList.add("lunge");}
+  else if(ev.type==="resonance"){floater("✨ RESONANCE","good",34,30);sparks(30,40,22);
+   setLog(t.log.resonance);Sound.resonance();}
+  else if(ev.type==="staticBuild"){floater("📡 STATIC","hurt",24,20);setLog(t.log.staticBuild);Sound.staticNoise();}
+  else if(ev.type==="cast"){Sound.cast();if(ev.blockedByStatic)setLog(t.log.castBlocked);}
+  else if(ev.type==="soothe")Sound.soothe();
+  else if(ev.type==="phase"){setLog(t.log.phase);Sound.phase();}
+  else if(ev.type==="station"){setLog(t.log.station);sparks(50,30,30);Sound.bell();}
+  else if(ev.type==="win")Sound.win();
+  else if(ev.type==="lose")Sound.lose();
+ }
 }
-function renderStats(g) {
-  const items = [
-    ["❤️", t("calm"), g.calm, g.calm <= 4],
-    ["🔋", t("energy"), g.energy, false],
-    ["🂠", t("deck"), g.deck.length, false],
-    ["↩️", t("turn"), g.turn, false],
-  ];
-  if (g.shield) items.push(["🛡️", t("shield"), g.shield, false]);
-  if (g.blessings.length)
-    items.push(["🎁", "", g.blessings.map((id) =>
-      BLESSINGS.find((b) => b.id === id).icon).join(""), false]);
-  $("stats").innerHTML = items.map(([icon, label, v, low]) =>
-    `<span class="stat ${low ? "low" : ""}">${icon} ${label} <b>${v}</b></span>`).join("");
-  $("score").textContent = g.score;
+function render(g){
+ const t=T[lang],s=g.stop(),e=g.enemy;
+ $("t-title").textContent=t.title;$("score").textContent=g.score;
+ $("deckCount").textContent=g.masterDeck.length;
+ $("langBtn").textContent=lang==="en"?"中文":"EN";
+ // route
+ const routeNames=ROUTE.map((r,i)=>{
+  if(r==="branch")return g.branch==="elite"?STOPS[3]:(g.branch==="safe"?STOPS[2]:null);
+  return STOPS[r];});
+ $("route").innerHTML=routeNames.map((st,i)=>{
+  const cls=i<g.routeIdx?"done":i===g.routeIdx?"on":"";
+  const label=st?(lang==="zh"?st.st:st.stEn):(lang==="zh"?"分叉?":"Fork?");
+  const sub=st?(lang==="zh"?st.name:st.nameEn):(lang==="zh"?"精英/安全":"Elite / Safe");
+  const kind=st&&st.elite?"elite":st&&st.boss?"boss":"";
+  return `<div class="st ${cls} ${kind}">${i<g.routeIdx?"✓ ":""}${label}<small>${sub}</small></div>`;
+ }).join("");
+ // enemy
+ const frac=Math.max(0,e.hp/e.maxHp);
+ const mood=frac>0.55?0:frac>0.25?1:2;
+ $("monster").innerHTML=monsterSVG(s,mood);
+ $("mname").textContent=(lang==="zh"?s.name:s.nameEn)+(e.phase===2?" 🌑":"");
+ const lines=lang==="zh"?s.lines:s.linesEn;
+ $("speech").textContent=lines[mood];
+ $("mdesc").textContent=lang==="zh"?s.desc:s.descEn;
+ $("mbar").style.width=(frac*100)+"%";
+ $("mprog").textContent=`❤️ ${Math.max(0,e.hp)} / ${e.maxHp}`+(e.block?` · 🛡️ ${e.block}`:"");
+ const chips=[];
+ if(e.echo)chips.push(`<span class="chip echo">🔊 ${t.echo} ${e.echo}</span>`);
+ if(e.vuln)chips.push(`<span class="chip bad">💔 ${t.vuln} ${e.vuln}</span>`);
+ if(e.weak)chips.push(`<span class="chip good">🌧️ ${t.weak} ${e.weak}</span>`);
+ if(e.str)chips.push(`<span class="chip bad">💪 ${t.str} +${e.str}</span>`);
+ $("enemyStatus").innerHTML=chips.join("");
+ const it=g.intent,[itTitle,itDesc]=t.intent[it.kind](it.x,it.hits);
+ $("intent").className="intent"+(it.kind==="buff"||it.kind==="lightsout"?" buff":"");
+ $("intent").innerHTML=`${itTitle}<small>${itDesc}</small>`;
+ // player
+ $("conductorLabel").textContent=t.conductor;
+ $("calmBar").style.width=Math.max(0,g.calm/g.maxCalm*100)+"%";
+ $("calmTxt").textContent=`💚 ${t.calm} ${Math.max(0,g.calm)} / ${g.maxCalm}`;
+ const pchips=[];
+ if(g.block)pchips.push(`<span class="chip good">🛡️ ${t.block} ${g.block}</span>`);
+ if(g.power)pchips.push(`<span class="chip good">🎙️ ${t.power} +${g.power}</span>`);
+ if(g.playerWeak)pchips.push(`<span class="chip bad">🌧️ ${t.weak} ${g.playerWeak}</span>`);
+ if(g.static)pchips.push(`<span class="chip bad">📡 ${t.static} ${g.static}</span>`);
+ $("playerStatus").innerHTML=pchips.join("");
+ $("relics").innerHTML=g.relics.map(id=>{const r=RELIC_BY_ID[id];
+  return `<div class="relic" title="${lang==="zh"?r.zh+" — "+r.desc:r.en+" — "+r.descEn}">${r.icon}</div>`;}).join("");
+ $("energyOrb").innerHTML=`<div>⚡${g.energy}<br><small>${t.energy}</small></div>`;
+ $("resonance").innerHTML=`${t.resonance} ${"●".repeat(g.chain)}${"○".repeat(Math.max(0,3-g.chain))}
+  <div class="chain">${[0,1,2].map(i=>`<i class="${i<g.chain?"on":""}"></i>`).join("")}</div>
+  <small>${t.resHint}</small>`;
+ // hand
+ const n=g.hand.length;
+ $("hand").innerHTML=g.hand.map((inst,i)=>{
+  const tilt=n>1?(i-(n-1)/2)*2.4:0,lift=n>1?Math.abs(i-(n-1)/2)*5:0;
+  const buttons=`<div class="face-btns">
+   <button class="btn-soothe" data-play="${i}:soothe" ${g.canPlay(i,"soothe")?"":"disabled"}>${t.soothe}</button>
+   <button class="btn-cast" data-play="${i}:cast" ${g.canPlay(i,"cast")?"":"disabled"}>${t.cast}</button></div>`;
+  return cardHTML(inst,{tilt,lift,buttons});
+ }).join("");
+ $("endBtn").textContent=t.endTurn;$("endBtn").disabled=g.over||!!g.reward;
+ $("undoBtn").textContent=t.undo;$("undoBtn").disabled=!g.history.length||g.over||!!g.reward;
+ $("restartBtn").textContent=t.restart;
+ $("piles").textContent=t.piles(g.deck.length,g.discard.length,g.exhaustPile.length);
+ $("keysHint").textContent=t.keys;
+ renderReward(g);renderEnd(g);
 }
-function cardHtml(g, ci, i) {
-  const c = CARDS[ci], suit = SUITS[c.suit];
-  const name = LANG === "zh" ? c.n : c.en;
-  const sub = LANG === "zh" ? c.en : c.n;
-  const txt = LANG === "zh" ? c.txt : c.txtEn;
-  return `<div class="card" style="--suit:${suit.color};animation-delay:${i * 70}ms">
-    <span class="suit-tag" title="${pick(suit, "zh", "en")}">${suit.icon}</span>
-    <h3>${name}</h3><div class="en">${sub} · ${pick(suit, "zh", "en")}</div>
-    <div class="art">${c.icon}</div>
-    <button class="face-btn" ${g.canSoothe(i) ? "" : "disabled"} data-play="${i}:soothe">
-      <span class="cost">-${c.cost}🔋</span>💛 <b>${t("sootheFace")}</b>
-      <span class="big">+${g.sootheValue(c)}</span><br><small>${txt}</small></button>
-    <button class="face-btn" data-play="${i}:cast">
-      <span class="gain">+${g.castValue(c)}🔋</span>🔊 <b>${t("castFace")}</b>
-      <span class="big">+${g.castValue(c)}</span></button>
-  </div>`;
+function renderReward(g){
+ const t=T[lang],ov=$("rewardOv");
+ if(!g.reward){ov.classList.remove("show");return;}
+ ov.classList.add("show");
+ const r=g.reward;
+ if(r.stage==="card"){
+  $("rewardTitle").textContent=t.rewardCard;$("rewardDesc").textContent=t.rewardCardDesc;
+  $("rewardRow").innerHTML=r.cards.map(id=>cardHTML({id,up:0},{attrs:`data-reward-card="${id}"`})).join("");
+  $("rewardActions").innerHTML=
+   `<button class="ghost" data-reward-skip="1">${t.skipHeal}</button>
+    <button class="ghost" data-reward-upgrade="1">${t.upgrade}</button>`;
+ }else if(r.stage==="upgrade"){
+  $("rewardTitle").textContent=t.upgrade;$("rewardDesc").textContent="";
+  $("rewardRow").innerHTML=g.masterDeck.map((inst,i)=>inst.up?"":
+   cardHTML(inst,{attrs:`data-upgrade-idx="${i}"`})).join("");
+  $("rewardActions").innerHTML="";
+ }else if(r.stage==="relic"){
+  $("rewardTitle").textContent=t.rewardRelic;$("rewardDesc").textContent=t.rewardRelicDesc;
+  $("rewardRow").innerHTML=r.relics.map(id=>{const rl=RELIC_BY_ID[id];
+   return `<div class="choice-card" data-reward-relic="${id}"><div class="big-icon">${rl.icon}</div>
+    <h3>${lang==="zh"?rl.zh:rl.en}</h3><p>${lang==="zh"?rl.desc:rl.descEn}</p></div>`;}).join("");
+  $("rewardActions").innerHTML="";
+ }else if(r.stage==="branch"){
+  $("rewardTitle").textContent=t.branch;$("rewardDesc").textContent=t.branchDesc;
+  $("rewardRow").innerHTML=
+   `<div class="choice-card" data-branch="safe"><div class="big-icon">🌙</div><h3>${t.safe}</h3><p>${t.safeDesc}</p></div>
+    <div class="choice-card elite" data-branch="elite"><div class="big-icon">🔥</div><h3>${t.elite}</h3><p>${t.eliteDesc}</p></div>`;
+  $("rewardActions").innerHTML="";
+ }
 }
-function renderHand(g) {
-  $("hand").innerHTML = g.hand.length
-    ? g.hand.map((ci, i) => cardHtml(g, ci, i)).join("")
-    : `<p style="color:#b9c4ee">${t("emptyHand")}</p>`;
+function renderEnd(g){
+ const t=T[lang],ov=$("endOv");
+ if(!g.over){ov.classList.remove("show");return;}
+ ov.classList.add("show");
+ $("endArt").textContent=g.won?"🌅🚇":"🌑🚇";
+ $("endTitle").textContent=g.won?t.win:t.lose;
+ $("endStars").textContent="★".repeat(g.stars())+"☆".repeat(3-g.stars());
+ $("endDesc").textContent=g.won?t.winDesc:t.loseDesc;
+ $("endStats").innerHTML=
+  `⭐ ${g.score} · 💚 ${Math.max(0,g.calm)}/${g.maxCalm} · 🃏 ${g.masterDeck.length} · 🏺 ${g.relics.length}<br>`+
+  `✨ ×${g.stats.resonances} · ⚔️ ${g.stats.damage} · ⏱️ ${g.stats.turns}`;
+ $("againBtn").textContent=t.again;
 }
-function renderControls(g) {
-  $("endBtn").textContent = t("endTurn");
-  $("undoBtn").textContent = t("undo");
-  $("undoBtn").disabled = !g.history.length || g.over;
-  $("restartBtn").textContent = t("restart");
-  $("keysHint").textContent = t("keys");
-}
-function renderAll(g) {
-  renderStations(g); renderMonster(g); renderIntent(g);
-  renderStats(g); renderHand(g); renderControls(g);
-}
-function setLog(html) { $("log").innerHTML = html; }
-function floatNum(text, color) {
-  const el = document.createElement("div");
-  el.className = "float-num"; el.textContent = text;
-  if (color) el.style.color = color;
-  const r = $("face").getBoundingClientRect();
-  el.style.left = r.left + r.width / 2 + "px";
-  el.style.top = r.top + "px";
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1150);
-}
-function confetti() {
-  const icons = ["⭐", "🌙", "🎵", "💛", "🚇"];
-  for (let i = 0; i < 36; i++) {
-    const el = document.createElement("div");
-    el.className = "confetti";
-    el.textContent = icons[i % icons.length];
-    el.style.left = Math.random() * 100 + "vw";
-    el.style.animationDuration = 2.2 + Math.random() * 2 + "s";
-    el.style.animationDelay = Math.random() * 0.7 + "s";
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 5200);
-  }
-}
-function renderStaticText() {
-  $("t-title").textContent = LANG === "zh" ? "末班车广播" : "Last Train Broadcast";
-  $("langBtn").textContent = LANG === "zh" ? "EN" : "中文";
-  $("titleDesc").textContent = t("titleDesc");
-  $("startBtn").textContent = t("start");
-  $("tutorialBtn").textContent = t("tutorial");
-  $("howTitle").textContent = t("howTitle");
-  $("howList").innerHTML = t("how").map((s) => `<li>${s}</li>`).join("");
-  $("howClose").textContent = t("gotIt");
-  $("blessingTitle").textContent = t("blessingTitle");
-  $("blessingDesc").textContent = t("blessingDesc");
-  $("againBtn").textContent = t("again");
+function renderTitle(diff,best){
+ const t=T[lang];
+ $("titleDesc").textContent=t.titleDesc;
+ $("featureRow").innerHTML=t.features.map(f=>`<span>${f}</span>`).join("");
+ $("diffRow").innerHTML=Object.entries(DIFFS).map(([k,d])=>
+  `<button class="diff-btn ${k===diff?"on":""}" data-diff="${k}">${lang==="zh"?d.zh:d.en}</button>`).join("");
+ $("startBtn").textContent=t.start;$("tutorialBtn").textContent=t.how;
+ $("bestLine").textContent=t.best(best);
+ $("howTitle").textContent=t.how;
+ $("howList").innerHTML=t.how.map(h=>`<li>${h}</li>`).join("");
+ $("howClose").textContent=t.close;
 }

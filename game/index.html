@@ -4,78 +4,86 @@
 <title>Last Train Broadcast · 末班车广播</title>
 <link rel="stylesheet" href="style.css">
 </head><body>
-<div class="stars" aria-hidden="true"></div>
-<div class="wrap">
-  <header>
-    <h1>🚇 <span id="t-title">Last Train Broadcast</span> <small>末班车广播</small></h1>
-    <div class="head-btns">
-      <span class="pill score-pill">⭐ <b id="score">0</b></span>
-      <button class="icon-btn" id="langBtn" title="Language / 语言">中文</button>
-      <button class="icon-btn" id="muteBtn" title="Sound (M)">🔊</button>
-      <button class="icon-btn" id="howBtn" title="How to play">?</button>
-    </div>
-  </header>
-  <div class="stations" id="stations"></div>
-  <section class="table">
-    <div class="monster">
-      <div class="face" id="face">😰</div>
-      <div class="monster-main">
-        <h2><span id="mname"></span> <span class="speech" id="speech"></span></h2>
-        <p id="mdesc"></p>
-        <div class="meter"><i id="mbar"></i><span id="mprog"></span></div>
-        <div class="resonance">
-          <span id="resLabel"></span>
-          <span class="chain" id="chain"></span>
-          <small id="resHint"></small>
-        </div>
-      </div>
-    </div>
-    <div class="side">
-      <div class="opp-hand" id="oppHand" title="Opponent intent deck"></div>
-      <div class="intent" id="intent"></div>
-      <div class="stats" id="stats"></div>
-    </div>
-  </section>
-  <div class="hand" id="hand"></div>
-  <div class="controls">
-    <button class="act" id="endBtn"></button>
-    <button class="ghost" id="undoBtn"></button>
-    <button class="ghost" id="restartBtn"></button>
-    <span class="keys" id="keysHint"></span>
+<div class="city" aria-hidden="true"><div class="moon"></div><div class="skyline"></div><div class="tracks"></div></div>
+<div class="wrap" id="wrap">
+ <header>
+  <h1>🚇 <span id="t-title">Last Train Broadcast</span> <small>末班车广播</small></h1>
+  <div class="head-btns">
+   <span class="pill">⭐ <b id="score">0</b></span>
+   <button class="icon-btn" id="deckBtn" title="Deck">🂠 <span id="deckCount"></span></button>
+   <button class="icon-btn" id="langBtn">中文</button>
+   <button class="icon-btn" id="muteBtn" title="Sound (M)">🔊</button>
+   <button class="icon-btn" id="howBtn" title="How to play">?</button>
   </div>
-  <div class="log" id="log" aria-live="polite"></div>
+ </header>
+ <nav class="route" id="route"></nav>
+ <section class="scene" id="scene">
+  <div class="window-frame"><div class="window-glass"></div><div class="straps"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="enemy-zone">
+   <div class="intent" id="intent"></div>
+   <div class="monster" id="monster"></div>
+   <div class="enemy-info">
+    <h2><span id="mname"></span> <span class="speech" id="speech"></span></h2>
+    <p id="mdesc"></p>
+    <div class="meter enemy-meter"><i id="mbar"></i><span id="mprog"></span></div>
+    <div class="status-row" id="enemyStatus"></div>
+   </div>
+  </div>
+  <div class="player-zone">
+   <div class="conductor">🎙️<span id="conductorLabel"></span></div>
+   <div class="player-bars">
+    <div class="meter calm-meter"><i id="calmBar"></i><span id="calmTxt"></span></div>
+    <div class="status-row" id="playerStatus"></div>
+    <div class="relics" id="relics"></div>
+   </div>
+   <div class="energy-orb" id="energyOrb"></div>
+   <div class="resonance" id="resonance"></div>
+  </div>
+  <div class="fx" id="fx"></div>
+ </section>
+ <div class="hand" id="hand"></div>
+ <div class="controls">
+  <button class="act" id="endBtn"></button>
+  <button class="ghost" id="undoBtn"></button>
+  <button class="ghost" id="restartBtn"></button>
+  <span class="piles" id="piles"></span>
+  <span class="keys" id="keysHint"></span>
+ </div>
+ <div class="log" id="log" aria-live="polite"></div>
 </div>
 
 <div class="overlay show" id="titleOv"><div class="panel title-panel">
-  <div class="title-art">🚇🌙</div>
-  <h2>Last Train Broadcast</h2>
-  <p class="title-zh">末 班 车 广 播</p>
-  <p id="titleDesc"></p>
-  <div class="diff-row" id="diffRow"></div>
-  <button class="act big" id="startBtn"></button>
-  <button class="ghost" id="tutorialBtn"></button>
-  <p class="best" id="bestLine"></p>
+ <div class="title-art"><span class="title-train">🚇</span><span class="title-moon">🌙</span></div>
+ <h2>Last Train Broadcast</h2><p class="title-zh">末 班 车 广 播</p>
+ <p id="titleDesc"></p>
+ <div class="feature-row" id="featureRow"></div>
+ <div class="diff-row" id="diffRow"></div>
+ <button class="act big" id="startBtn"></button>
+ <button class="ghost" id="tutorialBtn"></button>
+ <p class="best" id="bestLine"></p>
 </div></div>
 
 <div class="overlay" id="howOv"><div class="panel">
-  <h2 id="howTitle"></h2>
-  <ol class="how-list" id="howList"></ol>
-  <button class="act" id="howClose"></button>
+ <h2 id="howTitle"></h2><ol class="how-list" id="howList"></ol>
+ <button class="act" id="howClose"></button>
 </div></div>
 
-<div class="overlay" id="blessingOv"><div class="panel wide">
-  <h2 id="blessingTitle"></h2>
-  <p id="blessingDesc"></p>
-  <div class="blessing-row" id="blessingRow"></div>
+<div class="overlay" id="rewardOv"><div class="panel wide">
+ <h2 id="rewardTitle"></h2><p id="rewardDesc"></p>
+ <div class="reward-row" id="rewardRow"></div>
+ <div class="reward-actions" id="rewardActions"></div>
+</div></div>
+
+<div class="overlay" id="deckOv"><div class="panel wide">
+ <h2 id="deckTitle"></h2><div class="deck-grid" id="deckGrid"></div>
+ <button class="act" id="deckClose"></button>
 </div></div>
 
 <div class="overlay" id="endOv"><div class="panel">
-  <div class="title-art" id="endArt">🌙</div>
-  <h2 id="endTitle"></h2>
-  <div class="stars-row" id="endStars"></div>
-  <p id="endDesc"></p>
-  <div class="end-stats" id="endStats"></div>
-  <button class="act big" id="againBtn"></button>
+ <div class="title-art" id="endArt">🌙</div>
+ <h2 id="endTitle"></h2><div class="stars-row" id="endStars"></div>
+ <p id="endDesc"></p><div class="end-stats" id="endStats"></div>
+ <button class="act big" id="againBtn"></button>
 </div></div>
 
 <script src="js/cards.js"></script>

@@ -1,51 +1,32 @@
-// Synthesised sound for Last Train Broadcast: WebAudio only, no audio files.
-// A soft train hum under broadcast chimes, soothe pads and the station bell.
+// Synthesised WebAudio: chimes, pads, hits, static, bells. No audio files.
 "use strict";
-const Sound = {
-  ctx: null, muted: false, hum: null,
-  ensure() {
-    if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    this.ctx = new AC();
-    this.master = this.ctx.createGain();
-    this.master.gain.value = 0.5;
-    this.master.connect(this.ctx.destination);
-    this.startHum();
-  },
-  startHum() {
-    const ctx = this.ctx;
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = "triangle"; osc.frequency.value = 58;
-    gain.gain.value = 0.012;
-    const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
-    lfo.frequency.value = 0.9; lfoGain.gain.value = 0.006;
-    lfo.connect(lfoGain); lfoGain.connect(gain.gain);
-    osc.connect(gain); gain.connect(this.master);
-    osc.start(); lfo.start();
-    this.hum = { osc, gain };
-  },
-  tone(freq, dur, type, vol, delay) {
-    if (!this.ctx || this.muted) return;
-    const t = this.ctx.currentTime + (delay || 0);
-    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-    osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(vol || 0.12, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain); gain.connect(this.master);
-    osc.start(t); osc.stop(t + dur + 0.05);
-  },
-  cast() { this.tone(880, 0.35, "sine", 0.08); this.tone(1318, 0.3, "sine", 0.05, 0.07); },
-  soothe() { this.tone(523, 0.5, "triangle", 0.1); this.tone(659, 0.5, "triangle", 0.07, 0.09); },
-  resonance() { [784, 988, 1175].forEach((f, i) => this.tone(f, 0.45, "sine", 0.09, i * 0.08)); },
-  bell() { this.tone(1568, 0.7, "sine", 0.1); this.tone(1568, 0.7, "sine", 0.08, 0.35); },
-  hurt() { this.tone(196, 0.4, "sawtooth", 0.05); },
-  win() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.7, "triangle", 0.1, i * 0.13)); },
-  lose() { [392, 330, 262].forEach((f, i) => this.tone(f, 0.7, "triangle", 0.09, i * 0.18)); },
-  toggleMute() {
-    this.muted = !this.muted;
-    if (this.master) this.master.gain.value = this.muted ? 0 : 0.5;
-    return this.muted;
-  },
+const Sound={
+ ctx:null,muted:false,
+ ensure(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return;}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  this.ctx=new AC();},
+ tone(freq,dur,type,vol,slideTo){if(this.muted)return;this.ensure();if(!this.ctx)return;
+  const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||0.12,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+dur);},
+ noise(dur,vol){if(this.muted)return;this.ensure();if(!this.ctx)return;
+  const t=this.ctx.currentTime,len=this.ctx.sampleRate*dur;
+  const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=this.ctx.createBufferSource();src.buffer=buf;
+  const g=this.ctx.createGain();g.gain.value=vol||0.08;
+  src.connect(g).connect(this.ctx.destination);src.start(t);},
+ cast(){this.tone(880,0.18,"sine",0.08);setTimeout(()=>this.tone(1318,0.22,"sine",0.07),90);},
+ soothe(){this.tone(392,0.3,"triangle",0.1,523);},
+ hit(v){this.noise(0.12,0.1);this.tone(160+Math.min(200,v*8),0.16,"square",0.05,90);},
+ hurt(){this.tone(220,0.3,"sawtooth",0.07,110);this.noise(0.2,0.06);},
+ echo(){this.tone(660,0.4,"sine",0.06,660);setTimeout(()=>this.tone(660,0.35,"sine",0.04),140);},
+ resonance(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,0.35,"triangle",0.1),i*80));},
+ staticNoise(){this.noise(0.35,0.12);},
+ bell(){this.tone(1046,0.7,"sine",0.1);setTimeout(()=>this.tone(784,0.9,"sine",0.09),220);},
+ phase(){this.tone(196,0.9,"sawtooth",0.08,98);this.noise(0.6,0.08);},
+ win(){[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>this.tone(f,0.5,"triangle",0.11),i*130));},
+ lose(){[392,330,262,196].forEach((f,i)=>setTimeout(()=>this.tone(f,0.55,"triangle",0.1),i*180));},
 };
