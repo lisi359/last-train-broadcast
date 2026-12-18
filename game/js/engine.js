@@ -40,7 +40,7 @@ class Engine{
   this.discard=[];this.exhaustPile=[];this.hand=[];
   this.energy=3;this.block=this.has("strap")?8:0;this.power=0;
   this.playerWeak=0;this.static=0;this.chain=0;this.lastFace=null;this.staticMeter=0;
-  this.firstSoothe=true;this.firstCast=true;this.turn=1;this.history=[];
+  this.firstSoothe=true;this.firstCast=true;this.turn=1;this.history=[];this.adapted=false;
   if(this.has("badge"))this.energy+=1;
   if(this.pendingEnergy>0){this.energy+=1;this.pendingEnergy--;}
   this.power+=this.pendingPower;this.pendingPower=0;
@@ -59,8 +59,9 @@ class Engine{
   this.chooseIntent();
   this.events.push({type:"fight",stop:this.stopIdx});
  }
- draw(n){for(let k=0;k<n;k++){if(!this.deck.length){this.deck=this.shuffle(this.discard);this.discard=[];}
-  if(this.deck.length&&this.hand.length<9)this.hand.push(this.deck.pop());}}
+ draw(n){for(let k=0;k<n;k++){if(this.hand.length>=9)return;
+  if(!this.deck.length){this.deck=this.shuffle(this.discard);this.discard=[];}
+  if(this.deck.length)this.hand.push(this.deck.pop());}}
  // --- Adaptive enemy AI: reads the board, telegraphs honestly. ---
  chooseIntent(){
   const e=this.enemy,s=this.stop(),r=this.rng;
@@ -81,10 +82,27 @@ class Engine{
   if(e.phase>=2&&it.x)it.x+=2;
   this.intent=it;return it;
  }
+ intentAtk(){return Math.round(this.stop().atk*DIFFS[this.diff].atkMul)+this.enemy.str+(this.enemy.phase>=2?2:0);}
+ // Mid-turn adaptation: pierce/interrupt read the CURRENT board (block/chain
+ // are reset before chooseIntent, so choosing there made them unreachable).
+ // The intent bubble updates immediately, so the telegraph stays honest.
+ adaptIntent(){
+  if(this.adapted||this.over||this.reward||!this.intent)return;
+  const overridable=["attack","multi","heavy","debuff","static"];
+  if(!overridable.includes(this.intent.kind))return;
+  if(this.block>=18&&this.rng()<0.4){
+   this.intent={kind:"pierce",x:Math.max(3,this.intentAtk()-2)};this.adapted=true;
+   this.events.push({type:"adapt",kind:"pierce"});}
+  else if(this.chain>=2&&this.rng()<0.25){
+   this.intent={kind:"interrupt",x:Math.max(3,this.intentAtk()-8)};this.adapted=true;
+   this.events.push({type:"adapt",kind:"interrupt"});}
+ }
  cardVal(inst){const c=CARD_BY_ID[inst.id],u=inst.up?1:0;
-  return{...c,dmg:(c.dmg||0)+(u?3:0),block:(c.block||0)+(u?3:0),echo:(c.echo||0)+(u?2:0),
-   bBlock:(c.bBlock||0)+(u?3:0),bHeal:(c.bHeal||0)+(u?2:0),heal:(c.heal||0)+(u?2:0)};}
- canPlay(i,side){if(this.over||this.reward||i<0||i>=this.hand.length)return false;
+  // Upgrade boosts only stats the card already has — no hidden new effects.
+  const up=(v,amt)=>v?v+amt*(u?1:0):v;
+  return{...c,dmg:up(c.dmg,4),block:up(c.block,4),echo:up(c.echo,3),
+   bBlock:up(c.bBlock,4),bHeal:up(c.bHeal,3),heal:up(c.heal,3),bEcho:up(c.bEcho,3)};}
+ canPlay(i,side){if(this.over||this.reward||(side!=="soothe"&&side!=="cast")||i<0||i>=this.hand.length)return false;
   const c=this.cardVal(this.hand[i]);
   return side==="soothe"?this.energy>=c.cost:this.energy>=(c.bCost||0);}
  snapshot(){const{rng,events,history,...rest}=this;return JSON.stringify({...rest,rngState:rng.state()});}
@@ -104,11 +122,12 @@ class Engine{
   if(!this.canPlay(i,side))return false;
   this.history.push(this.snapshot());if(this.history.length>40)this.history.shift();
   this.events=[];
-  const inst=this.hand[i],c=this.cardVal(inst);
+  const inst=this.hand[i],c=this.cardVal(inst);this.hand.splice(i,1);
   // Resonance vs Static tension.
   if(this.lastFace&&this.lastFace!==side){this.chain++;this.staticMeter=0;this.questAdd("alternate",1);}
   else if(this.lastFace===side){this.chain=0;this.staticMeter++;
    if(this.staticMeter>=2){this.staticMeter=0;this.enemy.str+=1;
+    if(this.intent&&this.intent.x&&this.intent.kind!=="buff")this.intent.x+=1;
     this.events.push({type:"staticBuild"});}}
   else this.chain=1;
   this.lastFace=side;this.stats.played++;
@@ -150,7 +169,6 @@ class Engine{
    this.firstCast=false;
    this.events.push({type:"cast",card:c,value:gain,blockedByStatic:this.static>0&&(c.bEnergy||0)>0});
   }
-  this.hand.splice(i,1);
   (exhausted?this.exhaustPile:this.discard).push(inst);
   if(this.chain>=3&&!this.over&&!this.reward){
    this.chain=0;this.stats.resonances++;this.score+=80;
@@ -160,6 +178,7 @@ class Engine{
    this.dealDamage(burst,"resonance");
    if(this.has("splitter")){this.draw(1);this.energy+=1;}
   }
+  this.adaptIntent();
   return true;
  }
  fightWon(){
@@ -218,6 +237,7 @@ class Engine{
  }
  pickRewardCard(id){ // id null = skip, heal 5
   if(!this.reward||this.reward.stage!=="card")return false;
+  if(id&&!this.reward.cards.includes(id))return false;
   this.events=[];
   if(id)this.masterDeck.push({id,up:0});else this.calm=Math.min(this.maxCalm,this.calm+5);
   this.events.push({type:"rewardCard",id});
@@ -226,6 +246,7 @@ class Engine{
  }
  pickRewardRelic(id){
   if(!this.reward||this.reward.stage!=="relic")return false;
+  if(id&&!this.reward.relics.includes(id))return false;
   this.events=[];
   if(id&&!this.has(id)){this.relics.push(id);
    if(id==="badge"){this.maxCalm+=12;this.calm=Math.min(this.maxCalm,this.calm+12);}}
@@ -240,6 +261,7 @@ class Engine{
   if(!this.reward||this.reward.stage!=="branch")return false;
   this.events=[];this.branch=elite?"elite":"safe";this.reward=null;
   this.routeIdx++;this.stopIdx=elite?3:2;
+  this.calm=Math.min(this.maxCalm,this.calm+3);
   if(this.has("candy"))this.calm=Math.min(this.maxCalm,this.calm+4);
   this.startFight();return true;
  }
@@ -292,18 +314,21 @@ class Engine{
   // Echo ticks after the enemy acts.
   if(e.echo>0){const tick=e.echo+(this.has("ticket")?2:0);
    e.echo=Math.max(0,e.echo-1);
-   this.events.push({type:"echoTick",value:tick});this.questAdd("echo",tick);
+   this.events.push({type:"echoTick",value:tick});
+   // Quest credit (incl. Vulnerable) lands before any victory settlement.
+   this.questAdd("echo",e.vuln>0?Math.round(tick*1.5):tick);
    const keepBlock=e.block;e.block=0; // echo ignores enemy block
    this.dealDamage(tick,"echo");e.block=keepBlock;
    if(this.reward||this.over)return true;}
   if(e.vuln>0)e.vuln--;if(e.weak>0)e.weak--;
   this.discard.push(...this.hand);this.hand=[];
   this.block=this.has("strap")?Math.floor(this.block/2):0;
-  this.energy=3;this.chain=0;this.lastFace=null;this.turn++;
+  this.energy=3;this.chain=0;this.lastFace=null;this.staticMeter=0;this.turn++;this.adapted=false;
   this.draw(5);this.chooseIntent();
   return true;
  }
  finish(won,reason){
+  if(this.over)return false;
   this.over=true;this.won=won;this.loseReason=reason||"";this.reward=null;
   if(won)this.score+=this.calm*20;
   this.score=Math.round(this.score*DIFFS[this.diff].scoreMul);

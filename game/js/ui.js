@@ -7,13 +7,13 @@ const T={
   endTurn:"End Turn ⏭",undo:"↩ Undo",restart:"↻ Restart",deck:"Your Deck",conductor:"You · Announcer",
   energy:"ENERGY",calm:"Calm",block:"Block",power:"Power",weak:"Weak",static:"Static",
   echo:"Echo",vuln:"Vulnerable",str:"Strength",soothe:"♥ Soothe",cast:"📻 Cast",
-  resonance:"Resonance",resHint:"Alternate faces ×3 = burst 8. Same face twice feeds Static (+1 enemy Strength).",
+  resonance:"Resonance",resHint:"Alternate faces ×3 = burst 8. Same face ×3 feeds Static (+1 enemy Strength).",
   piles:(d,x,e)=>`Draw ${d} · Discard ${x} · Exhaust ${e}`,
   keys:"Keys: 1–9 Soothe · Shift+1–9 Cast · Space End Turn · U Undo · M Mute",
   titleDesc:"Every monster on this train is just someone who missed their stop. You are the announcer on the last metro train: six stops, six emotion monsters, one deck of dual-faced cards. Soothe each monster and its human self rides with you — draft cards, clear quests, brave the elite, and bring everyone home.",
   features:["🃏 32 dual-faced cards","🧑‍🤝‍🧑 Passengers ride with you","🎯 A quest every stop","☂️ Story events","🏺 10 relics","👑 3-phase Boss"],
   how:["Every card has two faces: ♥ Soothe spends Energy to damage and status the monster; 📻 Cast is (usually) free — Energy, Block, Draw.",
-   "Alternate faces to build Resonance: every 3rd link bursts for 8. Play the same face twice in a row and Static feeds the monster +1 Strength.",
+   "Alternate faces to build Resonance: every 3rd link bursts for 8. Play the same face three times in a row and Static feeds the monster +1 Strength.",
    "Read the Intent bubble: the monster adapts — it pierces big Block, cleanses heavy Echo, interrupts your Resonance, and finishes low Calm.",
    "Echo ticks after the enemy acts and ignores its Block. Vulnerable = +50% Soothe. Weak = enemy hits softer.",
    "After each stop: draft 1 of 3 cards (or upgrade / heal), collect relics, and choose the safe route or the Elite for better loot.",
@@ -45,18 +45,18 @@ const T={
   log:{resonance:"✨ Resonance burst!",staticBuild:"📡 Static! The monster grows stronger…",
    phase:"🌑 Loneliness kills the lights!",station:"🚉 Stop cleared!",echoTick:v=>`🔊 Echo rings for ${v}!`,
    hurt:v=>`💢 You take ${v}.`,blocked:"🛡️ Fully blocked!",castBlocked:"📡 Static ate your Energy!",
-   quest:"🎯 Quest complete!",cheer:"🧑‍🤝‍🧑 The carriage cheers for you!",passenger:"🚪 A passenger boards!",phase3:"🌌 Loneliness makes its final stand!"}},
+   quest:"🎯 Quest complete!",adapt:"👁️ It adapts to your board!",cheer:"🧑‍🤝‍🧑 The carriage cheers for you!",passenger:"🚪 A passenger boards!",phase3:"🌌 Loneliness makes its final stand!"}},
  zh:{title:"末班车广播",start:"▶ 登上末班车",howBtn:"玩法说明",close:"知道了",
   endTurn:"结束回合 ⏭",undo:"↩ 撤销",restart:"↻ 重开",deck:"你的牌组",conductor:"你 · 广播员",
   energy:"能量",calm:"镇定",block:"格挡",power:"柔音",weak:"虚弱",static:"杂音",
   echo:"回声",vuln:"脆弱",str:"力量",soothe:"♥ 安抚",cast:"📻 广播",
-  resonance:"共鸣",resHint:"交替出面×3=爆发8。连出同面两次喂杂音(敌人力量+1)。",
+  resonance:"共鸣",resHint:"交替出面×3=爆发8。连出同面三次喂杂音(敌人力量+1)。",
   piles:(d,x,e)=>`抽牌堆 ${d} · 弃牌 ${x} · 消耗 ${e}`,
   keys:"按键:1–9安抚 · Shift+1–9广播 · 空格结束回合 · U撤销 · M静音",
   titleDesc:"这趟车上的每只怪,都只是错过站的人。你是末班地铁的广播员:6站、6只情绪怪、一副双面牌。安抚一只怪,它的人类模样就上车陪你——选牌构筑、完成每站任务、挑战精英,把所有人送回家。",
   features:["🃏 32张双面牌","🧑‍🤝‍🧑 乘客陪你坐完全程","🎯 每站一个小任务","☂️ 站间故事事件","🏺 10件遗物","👑 首领三阶段"],
   how:["每张牌两面:♥安抚花能量打怪上状态;📻广播通常免费,得能量/格挡/抽牌。",
-   "交替出面攒共鸣:第3连爆发8。连出同面两次,杂音让怪力量+1。",
+   "交替出面攒共鸣:第3连爆发8。连出同面三次,杂音让怪力量+1。",
    "看意图气泡:怪会适应——你格挡高它穿透,回声高它清除,共鸣将满它打断,你残血它重击。",
    "回声在怪行动后结算且无视其格挡。脆弱=安抚+50%。虚弱=怪打人更轻。",
    "每站后:三选一拿牌(或升级/回血)、拿遗物,选安全路线或精英拿更好奖励。",
@@ -88,7 +88,7 @@ const T={
   log:{resonance:"✨ 共鸣爆发!",staticBuild:"📡 杂音!怪变强了……",
    phase:"🌑 孤独怪关掉了所有灯!",station:"🚉 到站!",echoTick:v=>`🔊 回声响了 ${v} 点!`,
    hurt:v=>`💢 你受到 ${v} 点。`,blocked:"🛡️ 完全挡下!",castBlocked:"📡 杂音吃掉了能量!",
-   quest:"🎯 任务完成!",cheer:"🧑‍🤝‍🧑 全车为你应援!",passenger:"🚪 新乘客上车!",phase3:"🌌 孤独怪做最后抵抗!"}},
+   quest:"🎯 任务完成!",adapt:"👁️ 它看穿了你的打法!",cheer:"🧑‍🤝‍🧑 全车为你应援!",passenger:"🚪 新乘客上车!",phase3:"🌌 孤独怪做最后抵抗!"}},
 };
 function monsterSVG(stop,mood){ // mood 0 angry .. 2 calm; shape varies per stop
  const c=stop.color,sh=stop.shape;
@@ -119,7 +119,7 @@ function cardHTML(inst,opts){
  opts=opts||{};const c=CARD_BY_ID[inst.id],suit=SUITS[c.suit];
  const name=lang==="zh"?c.n:c.en,txt=lang==="zh"?c.txt:c.txtEn;
  const rar=["","◆ ","★ "][c.rar];
- const upLine=inst.up?`<br><b class="up-line">⬆ ${[c.dmg?"♥+3":"",c.block||c.bBlock?"🛡️+3":"",c.echo||c.bEcho?"🔊+2":"",c.heal||c.bHeal?"💚+2":""].filter(Boolean).join(" ")}</b>`:"";
+ const upLine=inst.up?`<br><b class="up-line">⬆ ${[c.dmg?"♥+4":"",c.block||c.bBlock?"🛡️+4":"",c.echo||c.bEcho?"🔊+3":"",c.heal||c.bHeal?"💚+3":""].filter(Boolean).join(" ")}</b>`:"";
  return `<div class="card rar${c.rar}" style="--suit:${suit.color};--tilt:${opts.tilt||0}deg;--lift:${opts.lift||0}px" ${opts.attrs||""}>
   <div class="cost">${c.cost}</div>${inst.up?'<div class="up-badge">⬆+</div>':""}
   <div class="art">${c.icon}</div><h3>${name}</h3>
@@ -167,6 +167,7 @@ function playEvents(g){
   else if(ev.type==="soothe")Sound.soothe();
   else if(ev.type==="phase"){setLog(t.log.phase);Sound.phase();}
   else if(ev.type==="phase3"){setLog(t.log.phase3);Sound.phase();sparks(24,30,26);}
+  else if(ev.type==="adapt"){floater("👁️ ADAPT","hurt",30,14);setLog(t.log.adapt);Sound.staticNoise();}
   else if(ev.type==="quest"){floater("🎯 QUEST!","good",36,16);setLog(t.log.quest);Sound.resonance();}
   else if(ev.type==="cheer"){floater("🧑‍🤝‍🧑 CHEER!","good",40,58);setLog(t.log.cheer);Sound.bell();}
   else if(ev.type==="passenger"){const ps=PASSENGERS[ev.idx];
@@ -208,7 +209,7 @@ function render(g){
  if(e.weak)chips.push(`<span class="chip good">🌧️ ${t.weak} ${e.weak}</span>`);
  if(e.str)chips.push(`<span class="chip bad">💪 ${t.str} +${e.str}</span>`);
  setHTML("enemyStatus",chips.join(""));
- const it=g.intent,[itTitle,itDesc]=t.intent[it.kind](it.x,it.hits);
+ const it=g.intent,effX=e.weak>0&&it.x?Math.round(it.x*0.75):it.x,[itTitle,itDesc]=t.intent[it.kind](effX,it.hits);
  $("intent").className="intent"+(it.kind==="buff"||it.kind==="lightsout"?" buff":"");
  $("intent").innerHTML=`${itTitle}<small>${itDesc}</small>`;
  // player
@@ -243,7 +244,7 @@ function render(g){
   const sug=side=>g.chain>=1&&g.lastFace&&g.lastFace!==side?' class="suggest"':"";
   const buttons=`<div class="face-btns">
    <button class="btn-soothe${sug("soothe")?' suggest':''}" data-play="${i}:soothe" ${g.canPlay(i,"soothe")?"":"disabled"}>${t.soothe}</button>
-   <button class="btn-cast${sug("cast")?' suggest':''}" data-play="${i}:cast" ${g.canPlay(i,"cast")?"":"disabled"}>${t.cast}</button></div>`;
+   <button class="btn-cast${sug("cast")?' suggest':''}" data-play="${i}:cast" ${g.canPlay(i,"cast")?"":"disabled"}>${t.cast}${CARD_BY_ID[inst.id].bCost?" ⚡"+CARD_BY_ID[inst.id].bCost:""}</button></div>`;
   const html=cardHTML(inst,{tilt,lift,buttons});
   return g.suitBond(CARD_BY_ID[inst.id].suit)?html.replace('class="card','class="card bonded').replace('<div class="art">',`<div class="bond-badge">♥ ${lang==="zh"?"羁绊+":"Bond+"}</div><div class="art">`):html;
  }).join(""));
@@ -287,14 +288,14 @@ function renderReward(g){
  }else if(r.stage==="relic"){
   $("rewardTitle").textContent=t.rewardRelic;$("rewardDesc").textContent=t.rewardRelicDesc;
   $("rewardRow").innerHTML=r.relics.map(id=>{const rl=RELIC_BY_ID[id];
-   return `<div class="choice-card" data-reward-relic="${id}"><div class="big-icon">${rl.icon}</div>
+   return `<div class="choice-card" tabindex="0" data-reward-relic="${id}"><div class="big-icon">${rl.icon}</div>
     <h3>${lang==="zh"?rl.zh:rl.en}</h3><p>${lang==="zh"?rl.desc:rl.descEn}</p></div>`;}).join("");
   $("rewardActions").innerHTML="";
  }else if(r.stage==="branch"){
   $("rewardTitle").textContent=t.branch;$("rewardDesc").textContent=t.branchDesc;
   $("rewardRow").innerHTML=
-   `<div class="choice-card" data-branch="safe"><div class="big-icon">🌙</div><h3>${t.safe}</h3><p>${t.safeDesc}</p></div>
-    <div class="choice-card elite" data-branch="elite"><div class="big-icon">🔥</div><h3>${t.elite}</h3><p>${t.eliteDesc}</p></div>`;
+   `<div class="choice-card" tabindex="0" data-branch="safe"><div class="big-icon">🌙</div><h3>${t.safe}</h3><p>${t.safeDesc}</p></div>
+    <div class="choice-card elite" tabindex="0" data-branch="elite"><div class="big-icon">🔥</div><h3>${t.elite}</h3><p>${t.eliteDesc}</p></div>`;
   $("rewardActions").innerHTML="";
  }
 }

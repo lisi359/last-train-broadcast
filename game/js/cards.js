@@ -128,8 +128,8 @@ const STOPS = [
 // Route: indices into STOPS; stop 3 is a branch (2 = safe, 3 = elite).
 const ROUTE = [0,1,"branch",4,5,6];
 const DIFFS = {
- cozy:{zh:"治愈",en:"Cozy",calm:78,hpMul:1.04,atkMul:0.96,scoreMul:1},
- normal:{zh:"标准",en:"Normal",calm:74,hpMul:1.24,atkMul:1.16,scoreMul:1.5},
- rush:{zh:"末班冲刺",en:"Last-Minute",calm:66,hpMul:1.34,atkMul:1.26,scoreMul:2},
+ cozy:{zh:"治愈",en:"Cozy",calm:84,hpMul:0.95,atkMul:0.90,scoreMul:1},
+ normal:{zh:"标准",en:"Normal",calm:80,hpMul:1.12,atkMul:1.08,scoreMul:1.5},
+ rush:{zh:"末班冲刺",en:"Last-Minute",calm:74,hpMul:1.18,atkMul:1.14,scoreMul:2},
 };
 if (typeof module!=="undefined") module.exports={SUITS,CARDS,CARD_BY_ID,STARTER,RELICS,RELIC_BY_ID,PASSENGERS,QUESTS,EVENTS,STOPS,ROUTE,DIFFS};

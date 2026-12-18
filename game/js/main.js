@@ -1,7 +1,7 @@
 // Boot + input. ?shot=play|reward|boss|title seeds demo states for screenshots.
 "use strict";
 let game=null,diff="normal";
-const best=()=>+(localStorage.getItem("ltb-best")||0);
+const best=()=>{try{return +(localStorage.getItem("ltb-best")||0);}catch{return 0;}};
 function newGame(seed){
  game=new Engine(seed,diff);
  $("titleOv").classList.remove("show");$("endOv").classList.remove("show");
@@ -13,7 +13,7 @@ function newGame(seed){
 function after(action){
  if(!action)return;
  playEvents(game);
- if(game.over&&game.score>best())localStorage.setItem("ltb-best",game.score);
+ if(game.over&&game.score>best()){try{localStorage.setItem("ltb-best",game.score);}catch{}}
  render(game);
 }
 document.addEventListener("click",e=>{
@@ -49,10 +49,12 @@ document.addEventListener("click",e=>{
  }
 });
 document.addEventListener("keydown",e=>{
+ const digit=/^(?:Digit|Numpad)([1-9])$/.exec(e.code||"");
+ if(e.key==="Escape"){$("howOv").classList.remove("show");$("deckOv").classList.remove("show");return;}
  const ov=document.querySelector(".overlay.show");
  if(ov){ // Options are keyboard-selectable: 1-9 picks, arrows move, Enter/Space confirms.
   const opts=[...ov.querySelectorAll("[data-event],[data-event-card],[data-reward-card],[data-reward-relic],[data-branch],[data-upgrade-idx]")];
-  if(e.key>="1"&&e.key<="9"&&opts[+e.key-1]){e.preventDefault();opts[+e.key-1].click();}
+  if(digit&&opts[+digit[1]-1]){e.preventDefault();opts[+digit[1]-1].click();}
   else if((e.key==="Enter"||e.key===" ")&&document.activeElement&&opts.includes(document.activeElement)){
    e.preventDefault();document.activeElement.click();}
   else if(e.key.startsWith("Arrow")&&opts.length){e.preventDefault();
@@ -62,7 +64,7 @@ document.addEventListener("keydown",e=>{
   return;}
  if(!game)return;
  if(e.code==="Space"){e.preventDefault();after(game.endTurn());}
- else if(e.key>="1"&&e.key<="9")after(game.play(+e.key-1,e.shiftKey?"cast":"soothe"));
+ else if(digit)after(game.play(+digit[1]-1,e.shiftKey?"cast":"soothe"));
  else if(e.key==="u"||e.key==="U")after(game.undo());
  else if(e.key==="m"||e.key==="M")$("muteBtn").click();
 });

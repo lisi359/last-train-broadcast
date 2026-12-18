@@ -12,8 +12,8 @@ A roguelike deckbuilder on the last metro train. You are the announcer;
 six stops, six emotion monsters, one deck of **32 dual-faced cards**.
 Every card has two faces: **♥ Soothe** spends Energy to damage/status the
 monster, **📻 Cast** is (usually) free — Energy, Block, Draw. Alternating
-faces builds **Resonance** (every 3rd link bursts for 8); repeating a face
-feeds **Static** (+1 enemy Strength), so every play is a real choice.
+faces builds **Resonance** (every 3rd link bursts for 8); the same face
+three times feeds **Static** (+1 enemy Strength), so every play is a real choice.
 
 - **Passengers**: soothe a monster and its human self boards your carriage.
   Cards matching a passenger's suit hit harder and build **Bond** — fill it
@@ -39,7 +39,7 @@ feeds **Static** (+1 enemy Strength), so every play is a real choice.
 - 3 difficulties, English/中文 toggle, undo, deck viewer, keyboard play
   (1–9 / Shift+1–9 / Space / U / M), star-rated ending, best score.
 - Balance: greedy bot over 800 seeds per difficulty —
-  Cozy 100% / Normal 85.5% / Last-Minute 55.4% bot win rate (~20–24 turns/run;
+  Cozy 97.6% / Normal 82.3% / Last-Minute 63.4% bot win rate (~20–24 turns/run;
   humans who read intents and quests do better).
 
 Open `game/index.html` in desktop Chrome; fully offline, no dependencies.

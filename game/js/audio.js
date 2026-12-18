@@ -2,7 +2,7 @@
 "use strict";
 const Sound={
  ctx:null,muted:false,_noiseCache:{},
- ensure(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return;}
+ ensure(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume().catch(()=>{});return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   this.ctx=new AC();},
  tone(freq,dur,type,vol,slideTo){if(this.muted)return;this.ensure();if(!this.ctx)return;
