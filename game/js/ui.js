@@ -3,14 +3,14 @@
 const $=id=>document.getElementById(id);
 let lang="en";
 const T={
- en:{title:"Last Train Broadcast",start:"▶ Board the Last Train",how:"How to play",close:"Got it",
+ en:{title:"Last Train Broadcast",start:"▶ Board the Last Train",howBtn:"How to play",close:"Got it",
   endTurn:"End Turn ⏭",undo:"↩ Undo",restart:"↻ Restart",deck:"Your Deck",conductor:"You · Announcer",
   energy:"ENERGY",calm:"Calm",block:"Block",power:"Power",weak:"Weak",static:"Static",
   echo:"Echo",vuln:"Vulnerable",str:"Strength",soothe:"♥ Soothe",cast:"📻 Cast",
   resonance:"Resonance",resHint:"Alternate faces ×3 = burst 8. Same face twice feeds Static (+1 enemy Strength).",
   piles:(d,x,e)=>`Draw ${d} · Discard ${x} · Exhaust ${e}`,
   keys:"Keys: 1–9 Soothe · Shift+1–9 Cast · Space End Turn · U Undo · M Mute",
-  titleDesc:"You are the announcer on the last metro train. Six stops, six emotion monsters, one deck of dual-faced cards. Soothe each monster and its human self rides with you — draft cards, clear quests, brave the elite, and bring everyone home.",
+  titleDesc:"Every monster on this train is just someone who missed their stop. You are the announcer on the last metro train: six stops, six emotion monsters, one deck of dual-faced cards. Soothe each monster and its human self rides with you — draft cards, clear quests, brave the elite, and bring everyone home.",
   features:["🃏 32 dual-faced cards","🧑‍🤝‍🧑 Passengers ride with you","🎯 A quest every stop","☂️ Story events","🏺 10 relics","👑 3-phase Boss"],
   how:["Every card has two faces: ♥ Soothe spends Energy to damage and status the monster; 📻 Cast is (usually) free — Energy, Block, Draw.",
    "Alternate faces to build Resonance: every 3rd link bursts for 8. Play the same face twice in a row and Static feeds the monster +1 Strength.",
@@ -25,6 +25,7 @@ const T={
   safe:"🌙 Safe: Insomnia",safeDesc:"A gentler fight. Keep your Calm for the tunnel ahead.",
   elite:"🔥 ELITE: Rush-Hour Wrath",eliteDesc:"Much tougher — but drops a relic.",
   skipHeal:"Skip · Heal 5",upgrade:"⬆ Upgrade a card instead",back:"↩ Back",
+  headline:"♥ SOOTHE IT — OR 📻 CAST IT. ALTERNATE ×3 = RESONANCE BURST!",
   coach:"👉 Alternate ♥ Soothe and 📻 Cast — the glowing face builds Resonance. End Turn when out of Energy.",
   win:"🌅 Everyone's Home",lose:"🌑 The Train Goes Dark",
   winDesc:"The last monster steps off smiling. The carriage is quiet, and so are you.",
@@ -45,14 +46,14 @@ const T={
    phase:"🌑 Loneliness kills the lights!",station:"🚉 Stop cleared!",echoTick:v=>`🔊 Echo rings for ${v}!`,
    hurt:v=>`💢 You take ${v}.`,blocked:"🛡️ Fully blocked!",castBlocked:"📡 Static ate your Energy!",
    quest:"🎯 Quest complete!",cheer:"🧑‍🤝‍🧑 The carriage cheers for you!",passenger:"🚪 A passenger boards!",phase3:"🌌 Loneliness makes its final stand!"}},
- zh:{title:"末班车广播",start:"▶ 登上末班车",how:"玩法说明",close:"知道了",
+ zh:{title:"末班车广播",start:"▶ 登上末班车",howBtn:"玩法说明",close:"知道了",
   endTurn:"结束回合 ⏭",undo:"↩ 撤销",restart:"↻ 重开",deck:"你的牌组",conductor:"你 · 广播员",
   energy:"能量",calm:"镇定",block:"格挡",power:"柔音",weak:"虚弱",static:"杂音",
   echo:"回声",vuln:"脆弱",str:"力量",soothe:"♥ 安抚",cast:"📻 广播",
   resonance:"共鸣",resHint:"交替出面×3=爆发8。连出同面两次喂杂音(敌人力量+1)。",
   piles:(d,x,e)=>`抽牌堆 ${d} · 弃牌 ${x} · 消耗 ${e}`,
   keys:"按键:1–9安抚 · Shift+1–9广播 · 空格结束回合 · U撤销 · M静音",
-  titleDesc:"你是末班地铁的广播员。6站、6只情绪怪、一副双面牌。安抚一只怪,它的人类模样就上车陪你——选牌构筑、完成每站任务、挑战精英,把所有人送回家。",
+  titleDesc:"这趟车上的每只怪,都只是错过站的人。你是末班地铁的广播员:6站、6只情绪怪、一副双面牌。安抚一只怪,它的人类模样就上车陪你——选牌构筑、完成每站任务、挑战精英,把所有人送回家。",
   features:["🃏 32张双面牌","🧑‍🤝‍🧑 乘客陪你坐完全程","🎯 每站一个小任务","☂️ 站间故事事件","🏺 10件遗物","👑 首领三阶段"],
   how:["每张牌两面:♥安抚花能量打怪上状态;📻广播通常免费,得能量/格挡/抽牌。",
    "交替出面攒共鸣:第3连爆发8。连出同面两次,杂音让怪力量+1。",
@@ -67,6 +68,7 @@ const T={
   safe:"🌙 安全:失眠怪",safeDesc:"更温和的一战,留镇定给后面的隧道。",
   elite:"🔥 精英:早高峰之怒",eliteDesc:"难得多——但必掉遗物。",
   skipHeal:"跳过 · 镇定+5",upgrade:"⬆ 改为升级一张牌",back:"↩ 返回",
+  headline:"♥ 安抚它——还是 📻 广播它?交替×3 = 共鸣爆发!",
   coach:"👉 交替点 ♥安抚 和 📻广播——发光的那个面攒共鸣。能量用完就结束回合。",
   win:"🌅 大家都到家了",lose:"🌑 车厢暗了下来",
   winDesc:"最后一只怪笑着下车。车厢安静下来,你也是。",
@@ -125,6 +127,8 @@ function cardHTML(inst,opts){
   <p>${txt}${upLine}</p>${opts.buttons||""}</div>`;
 }
 let logLines=[];
+const _sig={};
+function setHTML(id,html){if(_sig[id]===html)return;_sig[id]=html;$(id).innerHTML=html;}
 function setLog(s){logLines=[s];$("log").textContent=s;}
 function floater(text,cls,x,y){
  const f=document.createElement("div");f.className="floater "+(cls||"");f.textContent=text;
@@ -139,8 +143,13 @@ function sparks(x,y,n){
   $("fx").appendChild(s);setTimeout(()=>s.remove(),850);}
 }
 function playEvents(g){
- const t=T[lang];
+ const t=T[lang];let delay=0;
  for(const ev of g.events){
+  // Multi-hit: stagger floaters/animation/sound 90ms apart instead of stacking.
+  if((ev.type==="hit"||ev.type==="hurt")&&delay>0){
+   const copy=ev,d=delay;delay+=90;
+   setTimeout(()=>playEvents({events:[copy]}),d);continue;}
+  if(ev.type==="hit"||ev.type==="hurt")delay+=90;
   if(ev.type==="hit"&&ev.value>0){floater("-"+ev.value,"",16+Math.random()*10,26+Math.random()*14);
    sparks(22,38,10);const m=$("monster");m.classList.remove("hit");void m.offsetWidth;m.classList.add("hit");
    Sound.hit(ev.value);}
@@ -169,24 +178,24 @@ function playEvents(g){
 }
 function render(g){
  const t=T[lang],s=g.stop(),e=g.enemy;
- $("t-title").textContent=t.title;$("score").textContent=g.score;
+ $("t-title").textContent=t.title;$("headline").textContent=t.headline;$("score").textContent=g.score;
  $("deckCount").textContent=g.masterDeck.length;
  $("langBtn").textContent=lang==="en"?"中文":"EN";
  // route
  const routeNames=ROUTE.map((r,i)=>{
   if(r==="branch")return g.branch==="elite"?STOPS[3]:(g.branch==="safe"?STOPS[2]:null);
   return STOPS[r];});
- $("route").innerHTML=routeNames.map((st,i)=>{
+ setHTML("route",routeNames.map((st,i)=>{
   const cls=i<g.routeIdx?"done":i===g.routeIdx?"on":"";
   const label=st?(lang==="zh"?st.st:st.stEn):(lang==="zh"?"分叉?":"Fork?");
   const sub=st?(lang==="zh"?st.name:st.nameEn):(lang==="zh"?"精英/安全":"Elite / Safe");
   const kind=st&&st.elite?"elite":st&&st.boss?"boss":"";
   return `<div class="st ${cls} ${kind}">${i<g.routeIdx?"✓ ":""}${label}<small>${sub}</small></div>`;
- }).join("");
+ }).join(""));
  // enemy
  const frac=Math.max(0,e.hp/e.maxHp);
  const mood=frac>0.55?0:frac>0.25?1:2;
- $("monster").innerHTML=monsterSVG(s,mood);
+ setHTML("monster",monsterSVG(s,mood));
  $("mname").textContent=(lang==="zh"?s.name:s.nameEn)+(e.phase===2?" 🌑":"");
  const lines=lang==="zh"?s.lines:s.linesEn;
  $("speech").textContent=lines[mood];
@@ -198,7 +207,7 @@ function render(g){
  if(e.vuln)chips.push(`<span class="chip bad">💔 ${t.vuln} ${e.vuln}</span>`);
  if(e.weak)chips.push(`<span class="chip good">🌧️ ${t.weak} ${e.weak}</span>`);
  if(e.str)chips.push(`<span class="chip bad">💪 ${t.str} +${e.str}</span>`);
- $("enemyStatus").innerHTML=chips.join("");
+ setHTML("enemyStatus",chips.join(""));
  const it=g.intent,[itTitle,itDesc]=t.intent[it.kind](it.x,it.hits);
  $("intent").className="intent"+(it.kind==="buff"||it.kind==="lightsout"?" buff":"");
  $("intent").innerHTML=`${itTitle}<small>${itDesc}</small>`;
@@ -211,25 +220,25 @@ function render(g){
  if(g.power)pchips.push(`<span class="chip good">🎙️ ${t.power} +${g.power}</span>`);
  if(g.playerWeak)pchips.push(`<span class="chip bad">🌧️ ${t.weak} ${g.playerWeak}</span>`);
  if(g.static)pchips.push(`<span class="chip bad">📡 ${t.static} ${g.static}</span>`);
- $("playerStatus").innerHTML=pchips.join("");
- $("relics").innerHTML=g.relics.map(id=>{const r=RELIC_BY_ID[id];
-  return `<div class="relic" title="${lang==="zh"?r.zh+" — "+r.desc:r.en+" — "+r.descEn}">${r.icon}</div>`;}).join("");
+ setHTML("playerStatus",pchips.join(""));
+ setHTML("relics",g.relics.map(id=>{const r=RELIC_BY_ID[id];
+  return `<div class="relic" title="${lang==="zh"?r.zh+" — "+r.desc:r.en+" — "+r.descEn}">${r.icon}</div>`;}).join(""));
  $("energyOrb").innerHTML=`<div>⚡${g.energy}<br><small>${t.energy}</small></div>`;
  $("resonance").innerHTML=`${t.resonance} ${"●".repeat(g.chain)}${"○".repeat(Math.max(0,3-g.chain))}
   <div class="chain">${[0,1,2].map(i=>`<i class="${i<g.chain?"on":""}"></i>`).join("")}</div>
   <small>${t.resHint}</small>`;
  // quest + passengers
  const q=g.quest;
- $("questBar").innerHTML=q?`<span class="quest ${q.done?"done":""}">${q.icon} ${lang==="zh"?"本站任务":"Quest"}: ${lang==="zh"?q.zh:q.en} <b>${q.id==="swift"?(lang==="zh"?"第"+g.turn+"回合":"turn "+g.turn):Math.min(q.prog,q.goal)+"/"+q.goal}</b>${q.done?" ✓":""}</span>`:"";
- $("passengers").innerHTML=g.passengers.length?
+ setHTML("questBar",q?`<span class="quest ${q.done?"done":""}">${q.icon} ${lang==="zh"?"本站任务":"Quest"}: ${lang==="zh"?q.zh:q.en} <b>${q.id==="swift"?(lang==="zh"?"第"+g.turn+"回合":"turn "+g.turn):Math.min(q.prog,q.goal)+"/"+q.goal}</b>${q.done?" ✓":""}</span>`:"");
+ setHTML("passengers",g.passengers.length?
   `<span class="pax-label">${lang==="zh"?"车厢乘客":"Passengers"}</span>`+
   g.passengers.map(i=>{const ps=PASSENGERS[i],su=SUITS[ps.suit];
    return `<span class="pax-chip" style="--suit:${su.color}" title="${lang==="zh"?ps.line:ps.lineEn}"><span class="pax">${ps.icon}<small>${su.icon}</small></span><b>${(lang==="zh"?ps.zh:ps.en).split(" · ")[0]}</b></span>`;}).join("")+
-  `<span class="bond">${lang==="zh"?"羁绊":"Bond"} ${"♥".repeat(g.bond)}${"♡".repeat(Math.max(0,(g.has("thermos")?5:6)-g.bond))} ${g.bond}/${g.has("thermos")?5:6}</span>`
-  :`<span class="pax-label dim">${lang==="zh"?"车厢还空着——安抚第一只怪,就会有人上车":"The carriage is empty — soothe a monster and someone boards"}</span>`;
+  `<span class="bond">${lang==="zh"?"羁绊":"Bond"} ${"♥".repeat(g.bond)}${"♡".repeat(Math.max(0,(g.has("thermos")?8:10)-g.bond))} ${g.bond}/${g.has("thermos")?8:10}</span>`
+  :`<span class="pax-label dim">${lang==="zh"?"车厢还空着——安抚第一只怪,就会有人上车":"The carriage is empty — soothe a monster and someone boards"}</span>`);
  // hand
  const n=g.hand.length;
- $("hand").innerHTML=g.hand.map((inst,i)=>{
+ setHTML("hand",g.hand.map((inst,i)=>{
   const tilt=n>1?(i-(n-1)/2)*2.4:0,lift=n>1?Math.abs(i-(n-1)/2)*5:0;
   const sug=side=>g.chain>=1&&g.lastFace&&g.lastFace!==side?' class="suggest"':"";
   const buttons=`<div class="face-btns">
@@ -237,7 +246,7 @@ function render(g){
    <button class="btn-cast${sug("cast")?' suggest':''}" data-play="${i}:cast" ${g.canPlay(i,"cast")?"":"disabled"}>${t.cast}</button></div>`;
   const html=cardHTML(inst,{tilt,lift,buttons});
   return g.suitBond(CARD_BY_ID[inst.id].suit)?html.replace('class="card','class="card bonded').replace('<div class="art">',`<div class="bond-badge">♥ ${lang==="zh"?"羁绊+":"Bond+"}</div><div class="art">`):html;
- }).join("");
+ }).join(""));
  $("endBtn").textContent=t.endTurn;$("endBtn").disabled=g.over||!!g.reward;
  $("undoBtn").textContent=t.undo;$("undoBtn").disabled=!g.history.length||g.over||!!g.reward;
  $("restartBtn").textContent=t.restart;
@@ -255,19 +264,25 @@ function renderReward(g){
   $("rewardTitle").textContent=ev.icon+" "+(lang==="zh"?ev.zh:ev.en);
   $("rewardDesc").textContent=lang==="zh"?ev.desc:ev.descEn;
   $("rewardRow").innerHTML=ev.choices.map((ch,i)=>
-   `<div class="choice-card event-card" data-event="${i}"><div class="big-icon">${["🌙","⭐"][i]}</div>
+   `<div class="choice-card event-card" tabindex="0" data-event="${i}"><div class="big-icon">${["🌙","⭐"][i]}</div>
     <h3>${lang==="zh"?ch.zh:ch.en}</h3><p><b>${lang==="zh"?ch.fxZh:ch.fxEn}</b></p></div>`).join("");
+  $("rewardActions").innerHTML="";
+ }else if(r.stage==="event-pick"){
+  $("rewardTitle").textContent=r.fx==="upgrade"?(lang==="zh"?"⬆ 选一张牌升级":"⬆ Pick a card to upgrade")
+   :(lang==="zh"?"🧹 选一张基础牌移除":"🧹 Pick a starter card to remove");
+  $("rewardDesc").textContent=lang==="zh"?"你来选,不是系统替你选。":"Your choice — not the game's.";
+  $("rewardRow").innerHTML=r.cand.map(i=>cardHTML(g.masterDeck[i],{attrs:`tabindex="0" data-event-card="${i}"`})).join("");
   $("rewardActions").innerHTML="";
  }else if(r.stage==="card"){
   $("rewardTitle").textContent=t.rewardCard;$("rewardDesc").textContent=t.rewardCardDesc;
-  $("rewardRow").innerHTML=r.cards.map(id=>cardHTML({id,up:0},{attrs:`data-reward-card="${id}"`})).join("");
+  $("rewardRow").innerHTML=r.cards.map(id=>cardHTML({id,up:0},{attrs:`tabindex="0" data-reward-card="${id}"`})).join("");
   $("rewardActions").innerHTML=
    `<button class="ghost" data-reward-skip="1">${t.skipHeal}</button>
     <button class="ghost" data-reward-upgrade="1">${t.upgrade}</button>`;
  }else if(r.stage==="upgrade"){
   $("rewardTitle").textContent=t.upgrade;$("rewardDesc").textContent="";
   $("rewardRow").innerHTML=g.masterDeck.map((inst,i)=>inst.up?"":
-   cardHTML(inst,{attrs:`data-upgrade-idx="${i}"`})).join("");
+   cardHTML(inst,{attrs:`tabindex="0" data-upgrade-idx="${i}"`})).join("");
   $("rewardActions").innerHTML=`<button class="ghost" data-reward-back="1">${t.back}</button>`;
  }else if(r.stage==="relic"){
   $("rewardTitle").textContent=t.rewardRelic;$("rewardDesc").textContent=t.rewardRelicDesc;
@@ -302,9 +317,9 @@ function renderTitle(diff,best){
  $("featureRow").innerHTML=t.features.map(f=>`<span>${f}</span>`).join("");
  $("diffRow").innerHTML=Object.entries(DIFFS).map(([k,d])=>
   `<button class="diff-btn ${k===diff?"on":""}" data-diff="${k}">${lang==="zh"?d.zh:d.en}</button>`).join("");
- $("startBtn").textContent=t.start;$("tutorialBtn").textContent=t.how;
+ $("startBtn").textContent=t.start;$("tutorialBtn").textContent=t.howBtn;
  $("bestLine").textContent=t.best(best);
- $("howTitle").textContent=t.how;
+ $("howTitle").textContent=t.howBtn;
  $("howList").innerHTML=t.how.map(h=>`<li>${h}</li>`).join("");
  $("howClose").textContent=t.close;
 }

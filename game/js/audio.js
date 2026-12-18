@@ -1,7 +1,7 @@
 // Synthesised WebAudio: chimes, pads, hits, static, bells. No audio files.
 "use strict";
 const Sound={
- ctx:null,muted:false,
+ ctx:null,muted:false,_noiseCache:{},
  ensure(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   this.ctx=new AC();},
@@ -12,9 +12,12 @@ const Sound={
   g.gain.setValueAtTime(vol||0.12,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+dur);},
  noise(dur,vol){if(this.muted)return;this.ensure();if(!this.ctx)return;
-  const t=this.ctx.currentTime,len=this.ctx.sampleRate*dur;
-  const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const t=this.ctx.currentTime,key=Math.round(dur*100);
+  let buf=this._noiseCache[key];
+  if(!buf){const len=this.ctx.sampleRate*dur;
+   buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);const d=buf.getChannelData(0);
+   for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+   this._noiseCache[key]=buf;}
   const src=this.ctx.createBufferSource();src.buffer=buf;
   const g=this.ctx.createGain();g.gain.value=vol||0.08;
   src.connect(g).connect(this.ctx.destination);src.start(t);},

@@ -1,7 +1,7 @@
 // Pure engine: roguelike deckbuilder run over 6 stops, adaptive enemy AI,
 // dual-faced cards, resonance/static tension, relics, rewards, branching.
 "use strict";
-function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mulberry32(seed){let a=seed>>>0;const f=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};f.state=()=>a>>>0;f.setState=v=>{a=v|0;};return f;}
 class Engine{
  constructor(seed,diff){
   this.rng=mulberry32(seed||(Math.random()*1e9)|0);
@@ -46,8 +46,17 @@ class Engine{
   this.power+=this.pendingPower;this.pendingPower=0;
   // One quest per stop; bond quest only once someone rides with you.
   const qpool=QUESTS.filter(q=>q.id!=="bond"||this.passengers.length);
-  this.quest={...qpool[(this.rng()*qpool.length)|0],prog:0,done:false};
-  this.draw(this.has("map")?6:5);this.chooseIntent();
+  // Opening highlight: stop 1 always teaches the core choice — Resonance quest
+  // and a hand that can alternate faces immediately (0-cost Soothe + free Casts).
+  this.quest=this.routeIdx===0?{...QUESTS[0],prog:0,done:false}
+    :{...qpool[(this.rng()*qpool.length)|0],prog:0,done:false};
+  if(this.routeIdx===0){
+   const want=["count","announce","breath","milk","window"];
+   this.hand=want.map(id=>{const i=this.deck.findIndex(c=>c.id===id);
+     return i>=0?this.deck.splice(i,1)[0]:{id,up:0};});
+   if(this.has("map"))this.draw(1);
+  }else this.draw(this.has("map")?6:5);
+  this.chooseIntent();
   this.events.push({type:"fight",stop:this.stopIdx});
  }
  draw(n){for(let k=0;k<n;k++){if(!this.deck.length){this.deck=this.shuffle(this.discard);this.discard=[];}
@@ -78,8 +87,8 @@ class Engine{
  canPlay(i,side){if(this.over||this.reward||i<0||i>=this.hand.length)return false;
   const c=this.cardVal(this.hand[i]);
   return side==="soothe"?this.energy>=c.cost:this.energy>=(c.bCost||0);}
- snapshot(){const{rng,events,history,...rest}=this;return JSON.stringify(rest);}
- restore(snap){const keep=this.rng;Object.assign(this,JSON.parse(snap));this.rng=keep;this.events=[];}
+ snapshot(){const{rng,events,history,...rest}=this;return JSON.stringify({...rest,rngState:rng.state()});}
+ restore(snap){const o=JSON.parse(snap),st=o.rngState;delete o.rngState;Object.assign(this,o);this.rng=mulberry32(0);if(st!==undefined)this.rng.setState(st);this.events=[];}
  undo(){if(!this.history.length||this.over||this.reward)return false;
   this.restore(this.history.pop());this.events=[{type:"undo"}];return true;}
  dealDamage(raw,src){
@@ -187,11 +196,25 @@ class Engine{
   else if(ch.fx==="score"){this.score+=400;this.calm=Math.min(this.maxCalm,this.calm+4);}
   else if(ch.fx==="power")this.pendingPower+=1;
   else if(ch.fx==="energy2")this.pendingEnergy+=2;
-  else if(ch.fx==="upgrade"){const c=this.masterDeck.find(x=>!x.up);if(c)c.up=1;}
-  else if(ch.fx==="thin"){const i=this.masterDeck.findIndex(x=>!x.up&&(x.id==="breath"||x.id==="milk"));
-   if(i>=0)this.masterDeck.splice(i,1);}
+  else if(ch.fx==="upgrade"||ch.fx==="thin"){
+   // Player picks the card — never silently the first one.
+   const cand=this.masterDeck.map((c,i)=>i).filter(i=>!this.masterDeck[i].up&&
+     (ch.fx==="upgrade"||this.masterDeck[i].id==="breath"||this.masterDeck[i].id==="milk"));
+   if(cand.length){this.reward={...this.reward,stage:"event-pick",fx:ch.fx,cand};
+    this.events.push({type:"event",id:ev.id,fx:ch.fx});return true;}
+   this.calm=Math.min(this.maxCalm,this.calm+5);
+  }
   this.events.push({type:"event",id:ev.id,fx:ch.fx});
   this.reward.stage="card";return true;
+ }
+ pickEventCard(deckIdx){
+  if(!this.reward||this.reward.stage!=="event-pick")return false;
+  if(!this.reward.cand.includes(deckIdx))return false;
+  this.events=[];
+  if(this.reward.fx==="upgrade")this.masterDeck[deckIdx].up=1;
+  else this.masterDeck.splice(deckIdx,1);
+  this.events.push({type:"eventCard",fx:this.reward.fx});
+  this.reward={...this.reward,stage:"card",fx:null,cand:null};return true;
  }
  pickRewardCard(id){ // id null = skip, heal 5
   if(!this.reward||this.reward.stage!=="card")return false;
@@ -294,6 +317,7 @@ function botPlay(seed,diff){
  while(!g.over&&guard++<800){
   if(g.reward){
    if(g.reward.stage==="event")g.pickEvent(g.calm<g.maxCalm*0.6?0:1);
+   else if(g.reward.stage==="event-pick")g.pickEventCard(g.reward.cand[0]);
    else if(g.reward.stage==="card"){
     const best=g.reward.cards.map(id=>CARD_BY_ID[id])
       .sort((a,b)=>((b.dmg||0)*(b.hits||1)+(b.echo||0)*2)-((a.dmg||0)*(a.hits||1)+(a.echo||0)*2))[0];

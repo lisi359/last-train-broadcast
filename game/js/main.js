@@ -6,6 +6,9 @@ function newGame(seed){
  game=new Engine(seed,diff);
  $("titleOv").classList.remove("show");$("endOv").classList.remove("show");
  render(game);setLog(T[lang].coach);
+ // Opening highlight: carriage lights sweep on, bell + static, first choice glows.
+ const sc=$("scene");sc.classList.remove("opening");void sc.offsetWidth;sc.classList.add("opening");
+ setTimeout(()=>sc.classList.remove("opening"),1700);
 }
 function after(action){
  if(!action)return;
@@ -14,9 +17,10 @@ function after(action){
  render(game);
 }
 document.addEventListener("click",e=>{
- const el=e.target.closest("[data-play],[data-diff],[data-event],[data-reward-card],[data-reward-relic],[data-branch],[data-upgrade-idx],[data-reward-skip],[data-reward-upgrade],[data-reward-back]");
+ const el=e.target.closest("[data-play],[data-diff],[data-event],[data-event-card],[data-reward-card],[data-reward-relic],[data-branch],[data-upgrade-idx],[data-reward-skip],[data-reward-upgrade],[data-reward-back]");
  if(el){
   if(el.dataset.play){const[i,side]=el.dataset.play.split(":");after(game.play(+i,side));}
+  else if(el.dataset.eventCard!==undefined&&el.dataset.eventCard!=="")after(game.pickEventCard(+el.dataset.eventCard));
   else if(el.dataset.event!==undefined&&el.dataset.event!=="")after(game.pickEvent(+el.dataset.event));
   else if(el.dataset.diff){diff=el.dataset.diff;renderTitle(diff,best());}
   else if(el.dataset.rewardCard)after(game.pickRewardCard(el.dataset.rewardCard));
@@ -28,7 +32,7 @@ document.addEventListener("click",e=>{
   else if(el.dataset.rewardBack){game.reward.stage="card";render(game);}
   return;
  }
- switch(e.target.id){
+ switch(e.target.closest("button")?.id){
   case "startBtn":Sound.ensure();newGame();Sound.bell();break;
   case "againBtn":newGame();break;
   case "restartBtn":$("titleOv").classList.add("show");renderTitle(diff,best());break;
@@ -45,7 +49,18 @@ document.addEventListener("click",e=>{
  }
 });
 document.addEventListener("keydown",e=>{
- if(!game||document.querySelector(".overlay.show"))return;
+ const ov=document.querySelector(".overlay.show");
+ if(ov){ // Options are keyboard-selectable: 1-9 picks, arrows move, Enter/Space confirms.
+  const opts=[...ov.querySelectorAll("[data-event],[data-event-card],[data-reward-card],[data-reward-relic],[data-branch],[data-upgrade-idx]")];
+  if(e.key>="1"&&e.key<="9"&&opts[+e.key-1]){e.preventDefault();opts[+e.key-1].click();}
+  else if((e.key==="Enter"||e.key===" ")&&document.activeElement&&opts.includes(document.activeElement)){
+   e.preventDefault();document.activeElement.click();}
+  else if(e.key.startsWith("Arrow")&&opts.length){e.preventDefault();
+   const i=opts.indexOf(document.activeElement);
+   const n=e.key==="ArrowLeft"||e.key==="ArrowUp"?(i<=0?opts.length-1:i-1):(i+1)%opts.length;
+   opts[n].focus();}
+  return;}
+ if(!game)return;
  if(e.code==="Space"){e.preventDefault();after(game.endTurn());}
  else if(e.key>="1"&&e.key<="9")after(game.play(+e.key-1,e.shiftKey?"cast":"soothe"));
  else if(e.key==="u"||e.key==="U")after(game.undo());
